@@ -16,6 +16,7 @@ font_size = 25
 font_color = Color(0, 0, 0, 1)
 
 [node name="Item" type="Label" unique_id=1333408316]
+custom_minimum_size = Vector2(0, 38)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -23,12 +24,11 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -640.0
 offset_top = -360.0
-offset_right = -41.0
+offset_right = -639.0
 offset_bottom = -322.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_ostoq")
-text = "Hello World!"
 label_settings = SubResource("LabelSettings_ajtct")
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -1,7 +1,12 @@
 [gd_resource type="TileSet" format=3 uid="uid://cbmhqkv62r27w"]
 
 [ext_resource type="Texture2D" uid="uid://ckxs3fsktcc1o" path="res://icon.svg" id="1_48jr5"]
-[ext_resource type="Texture2D" uid="uid://b3r8klkn57gkd" path="res://tilemap/tiles/Conveyor.svg" id="2_5knde"]
+[ext_resource type="Texture2D" uid="uid://b3r8klkn57gkd" path="res://tilemap/tiles/conveyor.svg" id="2_qevji"]
+[ext_resource type="Texture2D" uid="uid://cxlky53dieiq5" path="res://tilemap/tiles/combiner.svg" id="3_dawov"]
+[ext_resource type="Texture2D" uid="uid://bbaimncvkdg18" path="res://tilemap/tiles/trash.svg" id="4_p2fna"]
+[ext_resource type="Texture2D" uid="uid://yibutwkrbkva" path="res://tilemap/tiles/source.svg" id="5_0mcti"]
+[ext_resource type="Texture2D" uid="uid://carotuf1wgi1t" path="res://tilemap/tiles/tunnel_start.svg" id="6_vo3h1"]
+[ext_resource type="Texture2D" uid="uid://b6qs81qytpout" path="res://tilemap/tiles/tunnel_end.svg" id="7_5ag8a"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_w2jod"]
 texture = ExtResource("1_48jr5")
@@ -76,16 +81,36 @@ texture = ExtResource("1_48jr5")
 4:3/0/texture_origin = Vector2i(0, -8)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_08tdf"]
-texture = ExtResource("2_5knde")
+texture = ExtResource("2_qevji")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5knde"]
-texture = ExtResource("1_48jr5")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_i7njg"]
+texture = ExtResource("3_dawov")
 texture_region_size = Vector2i(64, 64)
-0:0/size_in_atlas = Vector2i(2, 2)
+0:0/size_in_atlas = Vector2i(3, 2)
 0:0/0 = 0
-0:0/0/texture_origin = Vector2i(-32, -32)
+0:0/0/texture_origin = Vector2i(0, -32)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qevji"]
+texture = ExtResource("4_p2fna")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_noo8h"]
+texture = ExtResource("5_0mcti")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_exm7r"]
+texture = ExtResource("6_vo3h1")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hg0jj"]
+texture = ExtResource("7_5ag8a")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
 
 [resource]
 tile_size = Vector2i(64, 64)
@@ -95,4 +120,8 @@ custom_data_layer_1/name = "is_conveyor"
 custom_data_layer_1/type = 1
 sources/0 = SubResource("TileSetAtlasSource_w2jod")
 sources/1 = SubResource("TileSetAtlasSource_08tdf")
-sources/2 = SubResource("TileSetAtlasSource_5knde")
+sources/2 = SubResource("TileSetAtlasSource_i7njg")
+sources/4 = SubResource("TileSetAtlasSource_noo8h")
+sources/3 = SubResource("TileSetAtlasSource_qevji")
+sources/5 = SubResource("TileSetAtlasSource_exm7r")
+sources/6 = SubResource("TileSetAtlasSource_hg0jj")

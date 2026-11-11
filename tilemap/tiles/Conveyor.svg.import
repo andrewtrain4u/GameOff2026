@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3r8klkn57gkd"
-path="res://.godot/imported/Conveyor.svg-91ec7f0046e10b90dbb5ee66644f65d8.ctex"
+path="res://.godot/imported/conveyor.svg-8c87062b7ca3595e8dd81f41b9ef25e4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tilemap/tiles/Conveyor.svg"
-dest_files=["res://.godot/imported/Conveyor.svg-91ec7f0046e10b90dbb5ee66644f65d8.ctex"]
+source_file="res://tilemap/tiles/conveyor.svg"
+dest_files=["res://.godot/imported/conveyor.svg-8c87062b7ca3595e8dd81f41b9ef25e4.ctex"]
 
 [params]
 

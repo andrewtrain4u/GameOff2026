@@ -17,9 +17,12 @@ enum Tile {
 	AIR,
 	
 	CONVEYOR,
-	ADDER,
-	SLICER,
+	COMBINER,
+	TRASH,
 	SOURCE,
+	TUNNEL_START,
+	TUNNEL_END,
+	
 }
 
 const direction_vectors := {

@@ -1,10 +1,11 @@
 extends Node2D
+class_name ItemManager
 
 @export var tilemap : TileMapLayer
 @export var tile_manager : TileManager
 @export var item_scene : PackedScene
 @export var max_pool_size : int = 50
-@export var move_speed : float = 64.0
+@export var move_speed : float = 256.0
 
 var active_items : Array[Item] = []
 var unused_items : Array[Item] = []
@@ -16,25 +17,13 @@ func _ready() -> void:
 	assert(tile_manager, "Tile Manager not found! Check the export")
 	assert(item_scene, "Item scene not found! Check the export")
 	
-	create_new_item(Vector2i(10, 10), "Hello World!")
 
 func _process(delta: float) -> void:
 	for tile_data : TrackedTileData in tracked_tiles.values():
-		if tile_data is TrackedTileData.SourceTileData:
-			_update_source_tile(tile_data as TrackedTileData.SourceTileData, delta)
-	
+		tile_data.update(delta)
+		
 	for item : Item in active_items:
 		_update_item_movement(item, delta)
-
-func _update_source_tile(source_data : TrackedTileData.SourceTileData, delta : float) -> void:
-	source_data.cooldown -= delta
-	if source_data.cooldown <= 0.0:
-		var spawn_cell : Vector2i = source_data.cell_pos + source_data.direction
-		if not occupied_cells.has(spawn_cell):
-			create_new_item(spawn_cell, source_data.spawn_string)
-			source_data.cooldown = TrackedTileData.SourceTileData.SPAWN_INTERVAL
-		else:
-			source_data.cooldown = 0.0
 
 func _update_item_movement(item : Item, delta : float) -> void:
 	if not item.is_moving:
@@ -79,6 +68,7 @@ func create_new_item(cell_pos : Vector2i, initial_string : String) -> Item:
 	
 	new_item.text = initial_string
 	new_item.cell_pos = cell_pos
+	new_item.size = Vector2(0, 0)
 	new_item.target_cell = cell_pos
 	new_item.is_moving = false
 	new_item.position = tilemap.map_to_local(cell_pos)
@@ -107,14 +97,16 @@ func remove_item(item : Item) -> void:
 
 func _create_tile_data(tile : TileManager.Tile, cell_coords : Vector2i, direction : Vector2i) -> TrackedTileData:
 	match tile:
-		TileManager.Tile.CONVEYOR:
-			return TrackedTileData.ConveyorTileData.new(cell_coords, tile, direction)
+		TileManager.Tile.CONVEYOR, TileManager.Tile.TUNNEL_END:
+			return TrackedTileData.ConveyorTileData.new(cell_coords, tile, self, tilemap, direction)
 		TileManager.Tile.SOURCE:
-			return TrackedTileData.SourceTileData.new(cell_coords, tile, direction)
-		TileManager.Tile.ADDER:
-			return TrackedTileData.AdderTileData.new(cell_coords, tile, direction)
-		TileManager.Tile.SLICER:
-			return TrackedTileData.SlicerTileData.new(cell_coords, tile, direction)
+			return TrackedTileData.SourceTileData.new(cell_coords, tile, self, tilemap, direction)
+		TileManager.Tile.COMBINER:
+			return TrackedTileData.CombinerTileData.new(cell_coords, tile, self, tilemap, direction)
+		TileManager.Tile.TRASH:
+			return TrackedTileData.TrashTileData.new(cell_coords, tile, self, tilemap, direction)
+		TileManager.Tile.TUNNEL_START:
+			return TrackedTileData.TunnelStartTileData.new(cell_coords, tile, self, tilemap, direction)
 		_:
 			return null
 
@@ -122,6 +114,7 @@ func _on_tile_editor_tile_placed(tile : TileManager.Tile, cell_coords : Vector2i
 	var tile_data : TrackedTileData = _create_tile_data(tile, cell_coords, direction)
 	if tile_data != null:
 		tracked_tiles[cell_coords] = tile_data
+
 
 func _on_tile_editor_tile_removed(tile : TileManager.Tile, cell_coords : Vector2i) -> void:
 	tracked_tiles.erase(cell_coords)

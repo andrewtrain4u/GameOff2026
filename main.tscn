@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://dcydvs1qdue5e"]
+[gd_scene format=3 uid="uid://dcydvs1qdue5e"]
 
 [ext_resource type="TileSet" uid="uid://cbmhqkv62r27w" path="res://tilemap/tiles/tileset.tres" id="1_0xm2m"]
 [ext_resource type="Script" uid="uid://c4gs5ambg6v7e" path="res://tilemap/tilemap_editor.gd" id="2_h2yge"]
@@ -11,7 +11,6 @@
 [node name="Node2D" type="Node2D" unique_id=1638878555]
 
 [node name="PlacementLayer" type="TileMapLayer" parent="." unique_id=1233689417]
-tile_map_data = PackedByteArray("AAAAAPr/AwAAAAAAAAAAAPv/AwAAAAAAAAAAAPz/AwAAAAAAAAAAAP3/AwAAAAAAAAAAAP7/AwAAAAAAAAAAAP//AwAAAAAAAAAAAAAAAwAAAAAAAAAAAAEAAwAAAAAAAAAAAAIAAwAAAAAAAAAAAAMAAwAAAAAAAAAAAPn/AwAAAAAAAAA=")
 tile_set = ExtResource("1_0xm2m")
 
 [node name="TileEditor" type="Node2D" parent="PlacementLayer" unique_id=397894169 node_paths=PackedStringArray("tilemap")]
@@ -32,6 +31,9 @@ modulate = Color(1, 1, 1, 0.5882353)
 tile_set = ExtResource("1_0xm2m")
 script = ExtResource("7_272bh")
 tile_manager = ExtResource("3_h2yge")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1525215801]
+zoom = Vector2(0.4, 0.4)
 
 [connection signal="tile_placed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_placed"]
 [connection signal="tile_removed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_removed"]

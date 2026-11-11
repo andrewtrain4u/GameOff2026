@@ -65,7 +65,6 @@ func get_large_tile_origin(cell_coords : Vector2i) -> Variant:
 			var tile_rect : Rect2 = tile_manager.get_tile_rect(tile, dir)
 			tile_rect.position += Vector2(check_coords)
 			if tile_rect.has_point(Vector2(cell_coords)):
-				print("Sucess")
 				return check_coords
 				
 	return null
