@@ -5,6 +5,7 @@ var tileset : TileSet = preload("res://tilemap/tiles/tileset.tres")
 
 var active_tile : Tile = Tile.CONVEYOR
 var direction : Direction = Direction.UP
+var is_flipped : bool = false
 
 enum Direction {
 	UP,
@@ -22,6 +23,9 @@ enum Tile {
 	SOURCE,
 	TUNNEL_START,
 	TUNNEL_END,
+	NEXT_LETTER,
+	FILTER,
+	SPLITTER,
 	
 }
 
@@ -39,17 +43,32 @@ const direction_transforms := {
 	Direction.LEFT : TileSetAtlasSource.TRANSFORM_TRANSPOSE | TileSetAtlasSource.TRANSFORM_FLIP_V,
 }
 
+const flipped_direction_transforms := {
+	Direction.UP : TileSetAtlasSource.TRANSFORM_FLIP_H,
+	Direction.RIGHT : TileSetAtlasSource.TRANSFORM_TRANSPOSE | TileSetAtlasSource.TRANSFORM_FLIP_H | TileSetAtlasSource.TRANSFORM_FLIP_V,
+	Direction.DOWN : TileSetAtlasSource.TRANSFORM_FLIP_V,
+	Direction.LEFT : TileSetAtlasSource.TRANSFORM_TRANSPOSE,
+}
+
 func get_direction_vector(dir : Direction = direction) -> Vector2i:
 	return direction_vectors[dir]
 
-func get_direction_transform(dir : Direction = direction) -> int:
+func get_direction_transform(dir : Direction = direction, flipped : bool = is_flipped) -> int:
+	if flipped:
+		return flipped_direction_transforms[dir]
 	return direction_transforms[dir]
 
 func get_direction_from_transform(alt_tile : int) -> Direction:
-	var dir = direction_transforms.find_key(alt_tile)
-	if dir == null:
-		return Direction.UP
-	return dir
+	var dir : Variant = direction_transforms.find_key(alt_tile)
+	if dir != null:
+		return dir as Direction
+	dir = flipped_direction_transforms.find_key(alt_tile)
+	if dir != null:
+		return dir as Direction
+	return Direction.UP
+
+func is_transform_flipped(alt_tile : int) -> bool:
+	return flipped_direction_transforms.find_key(alt_tile) != null
 
 func get_tile_size(tile : Tile) -> Vector2i:
 	if not tileset:
@@ -62,7 +81,7 @@ func get_tile_size(tile : Tile) -> Vector2i:
 func get_active_tile_size() -> Vector2i:
 	return get_tile_size(active_tile)
 
-func get_tile_rect(tile : Tile, dir : Direction = Direction.UP) -> Rect2:
+func get_tile_rect(tile : Tile, dir : Direction = Direction.UP, flipped : bool = false) -> Rect2:
 	if tile == Tile.AIR or not tileset:
 		return Rect2()
 	
@@ -76,6 +95,8 @@ func get_tile_rect(tile : Tile, dir : Direction = Direction.UP) -> Rect2:
 	var cell_size : Vector2 = Vector2(tileset.tile_size)
 	
 	var pos : Vector2 = -(size - Vector2.ONE) / 2.0 - (texture_origin / cell_size)
+	if flipped:
+		pos.x = -pos.x - size.x + 1.0
 	
 	match dir:
 		Direction.RIGHT:
@@ -108,3 +129,6 @@ func rotate_direction(dir : Direction, ccw := false) -> Direction:
 
 func rotate_active_tile(ccw := false) -> void:
 	direction = rotate_direction(direction, ccw)
+
+func flip_active_tile() -> void:
+	is_flipped = not is_flipped

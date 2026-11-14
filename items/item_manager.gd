@@ -31,7 +31,7 @@ func _update_item_movement(item : Item, delta : float) -> void:
 		if current_tile_data == null or not current_tile_data.is_conveyor:
 			return
 		
-		var next_cell : Vector2i = item.cell_pos + current_tile_data.direction
+		var next_cell : Vector2i = item.cell_pos + current_tile_data.get_output_direction(item)
 		var next_tile_data : TrackedTileData = tracked_tiles.get(next_cell)
 		
 		if next_tile_data == null or not next_tile_data.is_conveyor:
@@ -54,8 +54,14 @@ func _update_item_movement(item : Item, delta : float) -> void:
 			item.cell_pos = item.target_cell
 			item.is_moving = false
 
-func create_new_item(cell_pos : Vector2i, initial_string : String) -> Item:
+func can_spawn_item_at(cell_pos : Vector2i) -> bool:
 	if occupied_cells.has(cell_pos):
+		return false
+	var tile_data : TrackedTileData = tracked_tiles.get(cell_pos)
+	return tile_data != null and tile_data.is_conveyor
+
+func create_new_item(cell_pos : Vector2i, initial_string : String) -> Item:
+	if not can_spawn_item_at(cell_pos):
 		return null
 	
 	var new_item : Item
@@ -68,7 +74,6 @@ func create_new_item(cell_pos : Vector2i, initial_string : String) -> Item:
 	
 	new_item.text = initial_string
 	new_item.cell_pos = cell_pos
-	new_item.size = Vector2(0, 0)
 	new_item.target_cell = cell_pos
 	new_item.is_moving = false
 	new_item.position = tilemap.map_to_local(cell_pos)
@@ -95,26 +100,50 @@ func remove_item(item : Item) -> void:
 	else:
 		item.queue_free()
 
-func _create_tile_data(tile : TileManager.Tile, cell_coords : Vector2i, direction : Vector2i) -> TrackedTileData:
-	match tile:
-		TileManager.Tile.CONVEYOR, TileManager.Tile.TUNNEL_END:
-			return TrackedTileData.ConveyorTileData.new(cell_coords, tile, self, tilemap, direction)
-		TileManager.Tile.SOURCE:
-			return TrackedTileData.SourceTileData.new(cell_coords, tile, self, tilemap, direction)
-		TileManager.Tile.COMBINER:
-			return TrackedTileData.CombinerTileData.new(cell_coords, tile, self, tilemap, direction)
-		TileManager.Tile.TRASH:
-			return TrackedTileData.TrashTileData.new(cell_coords, tile, self, tilemap, direction)
-		TileManager.Tile.TUNNEL_START:
-			return TrackedTileData.TunnelStartTileData.new(cell_coords, tile, self, tilemap, direction)
-		_:
-			return null
+func get_filter_text_at(cell_coords : Vector2i) -> String:
+	var tile_data : TrackedTileData = tracked_tiles.get(cell_coords)
+	if tile_data is TrackedTileData.FilterTileData:
+		return (tile_data as TrackedTileData.FilterTileData).filter_text
+	return ""
 
-func _on_tile_editor_tile_placed(tile : TileManager.Tile, cell_coords : Vector2i, direction : Vector2i) -> void:
-	var tile_data : TrackedTileData = _create_tile_data(tile, cell_coords, direction)
+func _handle_conveyor_removed(cell_coords : Vector2i) -> void:
+	var item : Item = occupied_cells.get(cell_coords)
+	if item == null:
+		return
+	
+	# If the item is currently on the removed cell, delete the item
+	if item.cell_pos == cell_coords:
+		remove_item(item)
+	# If the item was moving toward the removed cell, stop its movement
+	elif item.target_cell == cell_coords:
+		occupied_cells.erase(cell_coords)
+		item.target_cell = item.cell_pos
+		item.is_moving = false
+
+func _create_tile_data(tile : TileManager.Tile, cell_coords : Vector2i, direction : Vector2i, is_flipped : bool = false) -> TrackedTileData:
+	var constant_map : Dictionary = (TrackedTileData as GDScript).get_script_constant_map()
+	for value : Variant in constant_map.values():
+		if value is GDScript and value.get_script_constant_map().get("TILE") == tile:
+			return value.new(cell_coords, tile, self, tilemap, direction, is_flipped)
+	return null
+
+func _on_tile_editor_tile_placed(tile : TileManager.Tile, cell_coords : Vector2i, direction : Vector2i, is_flipped : bool = false, filter_text : String = "") -> void:
+	if tracked_tiles.has(cell_coords):
+		tracked_tiles[cell_coords].destroy()
+		tracked_tiles.erase(cell_coords)
+	var tile_data : TrackedTileData = _create_tile_data(tile, cell_coords, direction, is_flipped)
 	if tile_data != null:
+		if tile_data is TrackedTileData.FilterTileData and not filter_text.is_empty():
+			(tile_data as TrackedTileData.FilterTileData).set_filter_text(filter_text)
 		tracked_tiles[cell_coords] = tile_data
+		if not tile_data.is_conveyor:
+			_handle_conveyor_removed(cell_coords)
+	else:
+		_handle_conveyor_removed(cell_coords)
 
 
-func _on_tile_editor_tile_removed(tile : TileManager.Tile, cell_coords : Vector2i) -> void:
-	tracked_tiles.erase(cell_coords)
+func _on_tile_editor_tile_removed(_tile : TileManager.Tile, cell_coords : Vector2i) -> void:
+	if tracked_tiles.has(cell_coords):
+		tracked_tiles[cell_coords].destroy()
+		tracked_tiles.erase(cell_coords)
+	_handle_conveyor_removed(cell_coords)

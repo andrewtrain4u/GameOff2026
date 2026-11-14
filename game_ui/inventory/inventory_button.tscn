@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://d1vs2133fo8fp"]
+
+[ext_resource type="Texture2D" uid="uid://cxlky53dieiq5" path="res://tilemap/tiles/combiner.svg" id="1_6kg2u"]
+[ext_resource type="Theme" uid="uid://byeecjvb2l6hy" path="res://game_ui/inventory/inventory_theme.tres" id="1_y8c6r"]
+[ext_resource type="Resource" uid="uid://cc1gsv4qq5yn3" path="res://tilemap/tiles/tile_manager.tres" id="2_6kg2u"]
+[ext_resource type="Script" uid="uid://dfq6ykp7abdna" path="res://game_ui/inventory/inventory_button.gd" id="2_y8c6r"]
+[ext_resource type="Resource" path="res://tilemap/selection_manager.tres" id="3_selmgr"]
+
+[node name="Button" type="Button" unique_id=1485457443]
+"custom_minimum_size" = Vector2(100, 100)
+offset_right = 84.0
+offset_bottom = 54.0
+theme = ExtResource("1_y8c6r")
+text = "Combiner"
+icon = ExtResource("1_6kg2u")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+script = ExtResource("2_y8c6r")
+tile_manager = ExtResource("2_6kg2u")
+selection_manager = ExtResource("3_selmgr")
+
+[connection signal="button_up" from="." to="." method="_on_button_up"]

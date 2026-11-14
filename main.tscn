@@ -7,22 +7,32 @@
 [ext_resource type="Script" uid="uid://ro07wpmaras" path="res://items/item_manager.gd" id="4_lquwl"]
 [ext_resource type="PackedScene" uid="uid://bg7t3fm0ne8ej" path="res://items/item.tscn" id="5_7mycd"]
 [ext_resource type="Script" uid="uid://cqktbtvk2xq4x" path="res://tilemap/hover_layer.gd" id="7_272bh"]
+[ext_resource type="Script" uid="uid://bmeo6r3djm5le" path="res://camera_controller.gd" id="8_cam2d"]
+[ext_resource type="Resource" path="res://tilemap/selection_manager.tres" id="9_selmgr"]
+[ext_resource type="Script" path="res://tilemap/selection_box.gd" id="10_selbox"]
 
 [node name="Node2D" type="Node2D" unique_id=1638878555]
 
 [node name="PlacementLayer" type="TileMapLayer" parent="." unique_id=1233689417]
 tile_set = ExtResource("1_0xm2m")
 
-[node name="TileEditor" type="Node2D" parent="PlacementLayer" unique_id=397894169 node_paths=PackedStringArray("tilemap")]
+[node name="TileEditor" type="Node2D" parent="PlacementLayer" unique_id=397894169 node_paths=PackedStringArray("tilemap", "item_manager")]
 script = ExtResource("2_h2yge")
 tilemap = NodePath("..")
 tile_manager = ExtResource("3_h2yge")
+selection_manager = ExtResource("9_selmgr")
+item_manager = NodePath("../ItemManager")
 
 [node name="ItemManager" type="Node2D" parent="PlacementLayer" unique_id=1294818521 node_paths=PackedStringArray("tilemap")]
 script = ExtResource("4_lquwl")
 tilemap = NodePath("..")
 tile_manager = ExtResource("3_h2yge")
 item_scene = ExtResource("5_7mycd")
+
+[node name="SelectionBox" type="Node2D" parent="PlacementLayer" unique_id=1987654321 node_paths=PackedStringArray("tilemap")]
+script = ExtResource("10_selbox")
+tilemap = NodePath("..")
+selection_manager = ExtResource("9_selmgr")
 
 [node name="CanvasLayer" parent="." unique_id=91359172 instance=ExtResource("4_1bvp3")]
 
@@ -31,9 +41,11 @@ modulate = Color(1, 1, 1, 0.5882353)
 tile_set = ExtResource("1_0xm2m")
 script = ExtResource("7_272bh")
 tile_manager = ExtResource("3_h2yge")
+selection_manager = ExtResource("9_selmgr")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1525215801]
 zoom = Vector2(0.4, 0.4)
+script = ExtResource("8_cam2d")
 
 [connection signal="tile_placed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_placed"]
 [connection signal="tile_removed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_removed"]

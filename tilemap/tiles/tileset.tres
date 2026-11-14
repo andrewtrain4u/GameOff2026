@@ -7,6 +7,9 @@
 [ext_resource type="Texture2D" uid="uid://yibutwkrbkva" path="res://tilemap/tiles/source.svg" id="5_0mcti"]
 [ext_resource type="Texture2D" uid="uid://carotuf1wgi1t" path="res://tilemap/tiles/tunnel_start.svg" id="6_vo3h1"]
 [ext_resource type="Texture2D" uid="uid://b6qs81qytpout" path="res://tilemap/tiles/tunnel_end.svg" id="7_5ag8a"]
+[ext_resource type="Texture2D" uid="uid://2gnxpw7ai012" path="res://tilemap/tiles/next_letter.svg" id="8_nextl"]
+[ext_resource type="Texture2D" uid="uid://d2tl6rb2a5b83" path="res://tilemap/tiles/filter.svg" id="9_p2fna"]
+[ext_resource type="Texture2D" uid="uid://cet54sc8dph7m" path="res://tilemap/tiles/splitter.svg" id="10_split"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_w2jod"]
 texture = ExtResource("1_48jr5")
@@ -112,6 +115,25 @@ texture = ExtResource("7_5ag8a")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nextl"]
+texture = ExtResource("8_nextl")
+texture_region_size = Vector2i(64, 64)
+0:0/size_in_atlas = Vector2i(2, 2)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(-32, -32)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0mcti"]
+texture = ExtResource("9_p2fna")
+texture_region_size = Vector2i(64, 64)
+0:0/size_in_atlas = Vector2i(2, 1)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(32, 0)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_split"]
+texture = ExtResource("10_split")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
 [resource]
 tile_size = Vector2i(64, 64)
 custom_data_layer_0/name = "direction"
@@ -125,3 +147,6 @@ sources/4 = SubResource("TileSetAtlasSource_noo8h")
 sources/3 = SubResource("TileSetAtlasSource_qevji")
 sources/5 = SubResource("TileSetAtlasSource_exm7r")
 sources/6 = SubResource("TileSetAtlasSource_hg0jj")
+sources/7 = SubResource("TileSetAtlasSource_nextl")
+sources/8 = SubResource("TileSetAtlasSource_0mcti")
+sources/9 = SubResource("TileSetAtlasSource_split")

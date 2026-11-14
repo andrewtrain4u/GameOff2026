@@ -1,6 +1,7 @@
 extends Button
 
 @export var tile_manager : TileManager
+@export var selection_manager : SelectionManager
 @export var tile : TileManager.Tile
 
 # Called when the node enters the scene tree for the first time.
@@ -13,3 +14,5 @@ func _ready() -> void:
 
 func _on_button_up() -> void:
 	tile_manager.active_tile = tile
+	if selection_manager:
+		selection_manager.cancel()

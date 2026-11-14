@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="SelectionManager" format=3]
+
+[ext_resource type="Script" path="res://tilemap/selection_manager.gd" id="1_selmgr"]
+
+[resource]
+script = ExtResource("1_selmgr")

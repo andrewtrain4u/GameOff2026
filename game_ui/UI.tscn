@@ -1,16 +1,64 @@
 [gd_scene format=3 uid="uid://dw2ii20enyqyj"]
 
-[ext_resource type="Script" uid="uid://bppoagu05y2i8" path="res://game_ui/inventory.gd" id="1_f2d2j"]
-[ext_resource type="PackedScene" uid="uid://d1vs2133fo8fp" path="res://game_ui/inventory_button.tscn" id="1_nps4n"]
+[ext_resource type="Script" uid="uid://bppoagu05y2i8" path="res://game_ui/inventory/inventory.gd" id="1_f2d2j"]
+[ext_resource type="PackedScene" uid="uid://d1vs2133fo8fp" path="res://game_ui/inventory/inventory_button.tscn" id="1_nps4n"]
 [ext_resource type="Resource" uid="uid://cc1gsv4qq5yn3" path="res://tilemap/tiles/tile_manager.tres" id="2_ybuf2"]
+[ext_resource type="Resource" path="res://tilemap/selection_manager.tres" id="3_selmgr"]
+[ext_resource type="Theme" uid="uid://byeecjvb2l6hy" path="res://game_ui/inventory/inventory_theme.tres" id="4_theme"]
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=91359172]
 
-[node name="GridContainer" type="GridContainer" parent="." unique_id=833394455]
-custom_minimum_size = Vector2(250, 0)
-anchors_preset = 9
+[node name="Inventory" type="TabContainer" parent="." unique_id=768810159 node_paths=PackedStringArray("movement_hbox", "processing_hbox")]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
-grow_vertical = 2
+offset_top = -31.0
+grow_horizontal = 2
+grow_vertical = 0
+current_tab = 0
 script = ExtResource("1_f2d2j")
 tile_manager = ExtResource("2_ybuf2")
+selection_manager = ExtResource("3_selmgr")
 button_scene = ExtResource("1_nps4n")
+movement_hbox = NodePath("Movement")
+movement_tiles = Array[int]([1, 5, 6, 8, 9])
+processing_hbox = NodePath("Processing")
+processing_tiles = Array[int]([2, 3, 4, 7])
+
+[node name="Movement" type="HBoxContainer" parent="Inventory" unique_id=177986910]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="Processing" type="HBoxContainer" parent="Inventory" unique_id=865998975]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="SelectionTools" type="HBoxContainer" parent="." unique_id=987654321]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -110.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="SelectButton" type="Button" parent="SelectionTools" unique_id=987654322]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+theme = ExtResource("4_theme")
+text = "Select"
+
+[node name="PasteButton" type="Button" parent="SelectionTools" unique_id=987654323]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+theme = ExtResource("4_theme")
+text = "Paste"
+
+[connection signal="pressed" from="SelectionTools/SelectButton" to="Inventory" method="_on_select_button_pressed"]
+[connection signal="pressed" from="SelectionTools/PasteButton" to="Inventory" method="_on_paste_button_pressed"]
