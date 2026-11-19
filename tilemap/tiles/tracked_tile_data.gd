@@ -136,10 +136,16 @@ class SourceTileData extends TrackedTileData:
 	const TILE : TileManager.Tile = TileManager.Tile.SOURCE
 	const SPAWN_INTERVAL : float = 1.5
 	var cooldown : float = SPAWN_INTERVAL
-	var spawn_string : String = "A"
+	var spawn_string : String = "a"
+
+	func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
+		super(pos, type, manager, new_tilemap, dir, flipped)
+		spawn_string = item_manager.get_ore_letter_at(cell_pos)
 
 	func update(delta : float) -> void:
-		cooldown -= delta
+		if spawn_string.is_empty():
+			return
+		cooldown -= delta * item_manager.get_speed_multiplier()
 		if cooldown <= 0.0:
 			var spawn_cell : Vector2i = cell_pos + direction
 			if item_manager.can_spawn_item_at(spawn_cell):
@@ -160,8 +166,8 @@ class CombinerTileData extends TrackedTileData:
 	var cooldown : float = COMBINE_INTERVAL
 
 	func update(delta : float) -> void:
-		if cooldown > 0:
-			cooldown -= delta
+		if cooldown > 0.0:
+			cooldown -= delta * item_manager.get_speed_multiplier()
 		
 		# Gets the inputs for the adder
 		var check_cell_1 : Vector2i = get_global_cell(input_cell_1)
@@ -172,7 +178,7 @@ class CombinerTileData extends TrackedTileData:
 		input_2 = item_manager.occupied_cells.get(check_cell_2)
 		
 		# If it has both inputs and it is cooled down
-		if cooldown <= 0 and input_1 and input_2 and item_manager.can_spawn_item_at(out_cell):
+		if cooldown <= 0.0 and input_1 and input_2 and item_manager.can_spawn_item_at(out_cell):
 			cooldown = COMBINE_INTERVAL
 			item_manager.remove_item(input_1)
 			item_manager.remove_item(input_2)
@@ -184,12 +190,12 @@ class NextLetterTileData extends TrackedTileData:
 	var output_cell : Vector2i = Vector2i(1, -1)
 	var input_item : Item
 
-	const PROCESS_INTERVAL : float = 1
+	const PROCESS_INTERVAL : float = 1.0
 	var cooldown : float = PROCESS_INTERVAL
 
 	func update(delta : float) -> void:
 		if cooldown > 0.0:
-			cooldown -= delta
+			cooldown -= delta * item_manager.get_speed_multiplier()
 
 		var check_cell : Vector2i = get_global_cell(input_cell)
 		var out_cell : Vector2i = get_global_cell(output_cell)
@@ -217,15 +223,71 @@ class NextLetterTileData extends TrackedTileData:
 			code = ((code - 97 + 1) % 26) + 97
 		return char(code) + text.substr(1)
 
+class ShiftTileData extends TrackedTileData:
+	const TILE : TileManager.Tile = TileManager.Tile.SHIFT
+	var input_cell : Vector2i = Vector2i(1, 2)
+	var output_cell : Vector2i = Vector2i(1, -1)
+	var input_item : Item
+
+	const PROCESS_INTERVAL : float = 1.0
+	var cooldown : float = PROCESS_INTERVAL
+
+	func update(delta : float) -> void:
+		if cooldown > 0.0:
+			cooldown -= delta * item_manager.get_speed_multiplier()
+
+		var check_cell : Vector2i = get_global_cell(input_cell)
+		var out_cell : Vector2i = get_global_cell(output_cell)
+
+		input_item = item_manager.occupied_cells.get(check_cell)
+
+		if cooldown <= 0.0 and input_item and item_manager.can_spawn_item_at(out_cell):
+			if _is_first_char_letter(input_item.text):
+				cooldown = PROCESS_INTERVAL
+				var new_text : String = _capitalize_first_letter(input_item.text)
+				item_manager.remove_item(input_item)
+				item_manager.create_new_item(out_cell, new_text)
+
+	func _is_first_char_letter(text : String) -> bool:
+		if text.is_empty():
+			return false
+		var code : int = text.unicode_at(0)
+		return (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
+
+	func _capitalize_first_letter(text : String) -> String:
+		return text.substr(0, 1).to_upper() + text.substr(1)
+
 class TrashTileData extends TrackedTileData:
 	const TILE : TileManager.Tile = TileManager.Tile.TRASH
-	const input_cells := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+	const input_cells : Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 	func update(_delta : float) -> void:
 		# Gets items from neighboring cells and deletes them
-		for offset in input_cells:
-			var input = item_manager.occupied_cells.get(cell_pos + offset)
+		for offset : Vector2i in input_cells:
+			var input : Item = item_manager.occupied_cells.get(cell_pos + offset)
 			if input != null:
 				item_manager.remove_item(input)
+
+class GoalTileData extends TrackedTileData:
+	const TILE : TileManager.Tile = TileManager.Tile.GOAL
+	const INPUT_CELLS : Array[Vector2i] = [
+		# Top edge (5 cells)
+		Vector2i(-2, -2), Vector2i(-1, -2), Vector2i(0, -2), Vector2i(1, -2), Vector2i(2, -2),
+		# Bottom edge (5 cells)
+		Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2),
+		# Left edge (3 cells)
+		Vector2i(-3, -1), Vector2i(-3, 0), Vector2i(-3, 1),
+		# Right edge (3 cells)
+		Vector2i(3, -1), Vector2i(3, 0), Vector2i(3, 1),
+	]
+
+	func update(_delta : float) -> void:
+		for offset : Vector2i in INPUT_CELLS:
+			var check_cell : Vector2i = get_global_cell(offset)
+			var input : Item = item_manager.occupied_cells.get(check_cell)
+			if input != null and not input.is_moving and input.cell_pos == check_cell:
+				var item_text : String = input.text
+				item_manager.remove_item(input)
+				item_manager.submit_goal_item(item_text)
 
 class TunnelStartTileData extends TrackedTileData:
 	const TILE : TileManager.Tile = TileManager.Tile.TUNNEL_START
@@ -240,8 +302,9 @@ class TunnelStartTileData extends TrackedTileData:
 		if not item or item.is_moving:
 			return
 
-		# Looks up to MAX_DISTANCE cells away for a matching tunnel end
-		for i : int in range(1, MAX_DISTANCE + 1):
+		var max_distance : int = MAX_DISTANCE + item_manager.get_tunnel_range_bonus()
+		# Looks up to max_distance cells away for a matching tunnel end
+		for i : int in range(1, max_distance + 1):
 			var check_cell : Vector2i = cell_pos + direction * i
 			var target_tile : TrackedTileData = item_manager.tracked_tiles.get(check_cell)
 			if target_tile and target_tile.tile_type == TileManager.Tile.TUNNEL_END and target_tile.direction == direction:

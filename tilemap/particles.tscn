@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://bq604jtts0eqo"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_u0ypd"]
+load_path = "res://.godot/imported/particle.svg-7d21ab34d4ca7e751946bad825755371.ctex"
+
+[sub_resource type="Gradient" id="Gradient_s524l"]
+offsets = PackedFloat32Array(0.34567901, 0.36419752, 0.5308642, 0.537037, 0.80246913, 0.82098764)
+colors = PackedColorArray(1, 1, 1, 1, 0.9128926, 0.9128926, 0.9128926, 0.7438016, 0.8904132, 0.8904132, 0.8904132, 0.6776859, 0.792365, 0.792365, 0.792365, 0.51780283, 0.769345, 0.769345, 0.769345, 0.48026508, 0.66, 0.66, 0.66, 0.3019608)
+
+[sub_resource type="Gradient" id="Gradient_n4vtc"]
+colors = PackedColorArray(1, 0.93, 0.93, 1, 1, 1, 1, 1)
+
+[node name="CPUParticles2D" type="CPUParticles2D" unique_id=877936569]
+emitting = false
+amount = 20
+texture = SubResource("CompressedTexture2D_u0ypd")
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.2
+fixed_fps = 30
+draw_order = 1
+emission_shape = 3
+emission_rect_extents = Vector2(32, 32)
+spread = 180.0
+gravity = Vector2(0, 98)
+initial_velocity_max = 100.0
+angular_velocity_min = -300.0
+angular_velocity_max = 299.99997
+angle_min = -179.99998
+angle_max = 180.00002
+scale_amount_min = 0.19999999
+scale_amount_max = 1.2
+split_scale = true
+scale_curve_x = null
+scale_curve_y = null
+color_ramp = SubResource("Gradient_s524l")
+color_initial_ramp = SubResource("Gradient_n4vtc")

@@ -1,8 +1,13 @@
 extends Node2D
 class_name ItemManager
 
+signal goal_item_matched
+signal goal_item_submitted(item_text : String)
+
 @export var tilemap : TileMapLayer
+@export var ore_layer : TileMapLayer
 @export var tile_manager : TileManager
+@export var progression_manager : ProgressionManager
 @export var item_scene : PackedScene
 @export var max_pool_size : int = 50
 @export var move_speed : float = 256.0
@@ -11,12 +16,21 @@ var active_items : Array[Item] = []
 var unused_items : Array[Item] = []
 var occupied_cells : Dictionary[Vector2i, Item] = {}
 var tracked_tiles : Dictionary[Vector2i, TrackedTileData] = {}
+var current_goal_word : String = ""
 
 func _ready() -> void:
 	assert(tilemap, "TileMap node not found! Check the export")
+	assert(ore_layer, "OreLayer node not found! Check the export")
 	assert(tile_manager, "Tile Manager not found! Check the export")
 	assert(item_scene, "Item scene not found! Check the export")
 	
+	for cell_coords : Vector2i in tilemap.get_used_cells():
+		var tile : TileManager.Tile = tilemap.get_cell_source_id(cell_coords) as TileManager.Tile
+		if tile != TileManager.Tile.AIR and tile != -1:
+			var alt_tile : int = tilemap.get_cell_alternative_tile(cell_coords)
+			var dir : TileManager.Direction = tile_manager.get_direction_from_transform(alt_tile)
+			var flipped : bool = tile_manager.is_transform_flipped(alt_tile)
+			_on_tile_editor_tile_placed(tile, cell_coords, tile_manager.get_direction_vector(dir), flipped)
 
 func _process(delta: float) -> void:
 	for tile_data : TrackedTileData in tracked_tiles.values():
@@ -24,6 +38,16 @@ func _process(delta: float) -> void:
 		
 	for item : Item in active_items:
 		_update_item_movement(item, delta)
+
+func get_speed_multiplier() -> float:
+	if progression_manager != null:
+		return progression_manager.get_speed_multiplier()
+	return 1.0
+
+func get_tunnel_range_bonus() -> int:
+	if progression_manager != null:
+		return progression_manager.get_tunnel_range_bonus()
+	return 0
 
 func _update_item_movement(item : Item, delta : float) -> void:
 	if not item.is_moving:
@@ -46,7 +70,8 @@ func _update_item_movement(item : Item, delta : float) -> void:
 	
 	if item.is_moving:
 		var target_pos : Vector2 = tilemap.map_to_local(item.target_cell)
-		item.position = item.position.move_toward(target_pos, move_speed * delta)
+		var effective_speed : float = move_speed * get_speed_multiplier()
+		item.position = item.position.move_toward(target_pos, effective_speed * delta)
 		if item.position.is_equal_approx(target_pos):
 			item.position = target_pos
 			if occupied_cells.get(item.cell_pos) == item:
@@ -105,6 +130,20 @@ func get_filter_text_at(cell_coords : Vector2i) -> String:
 	if tile_data is TrackedTileData.FilterTileData:
 		return (tile_data as TrackedTileData.FilterTileData).filter_text
 	return ""
+
+func get_ore_letter_at(cell_coords : Vector2i) -> String:
+	if not ore_layer:
+		return ""
+	var ore_id : int = ore_layer.get_cell_source_id(cell_coords)
+	return tile_manager.get_ore_letter(ore_id)
+
+func set_goal_word(word : String) -> void:
+	current_goal_word = word
+
+func submit_goal_item(item_text : String) -> void:
+	goal_item_submitted.emit(item_text)
+	if not current_goal_word.is_empty() and item_text == current_goal_word:
+		goal_item_matched.emit()
 
 func _handle_conveyor_removed(cell_coords : Vector2i) -> void:
 	var item : Item = occupied_cells.get(cell_coords)

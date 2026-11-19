@@ -95,3 +95,4 @@ ai_assistant_hub/preferences/always_scroll_to_bottom=false
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.11492, 0.17, 0.1088, 1)

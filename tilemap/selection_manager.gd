@@ -7,8 +7,7 @@ signal clipboard_updated
 
 enum Mode {
 	NONE,
-	SELECTING_FIRST,
-	SELECTING_SECOND,
+	SELECTING,
 	SELECTED,
 	PASTING,
 }
@@ -38,9 +37,6 @@ var point_1 : Vector2i = Vector2i.ZERO
 var point_2 : Vector2i = Vector2i.ZERO
 var clipboard : Array[ClipboardItem] = []
 
-func start_selection() -> void:
-	mode = Mode.SELECTING_FIRST
-
 func start_pasting() -> void:
 	if not clipboard.is_empty():
 		mode = Mode.PASTING
@@ -48,18 +44,18 @@ func start_pasting() -> void:
 func cancel() -> void:
 	mode = Mode.NONE
 
-func set_first_point(cell : Vector2i) -> void:
+func begin_drag_selection(cell : Vector2i) -> void:
 	point_1 = cell
 	point_2 = cell
-	mode = Mode.SELECTING_SECOND
+	mode = Mode.SELECTING
 	selection_updated.emit()
 
-func update_second_point(cell : Vector2i) -> void:
+func update_drag_selection(cell : Vector2i) -> void:
 	if point_2 != cell:
 		point_2 = cell
 		selection_updated.emit()
 
-func confirm_second_point(cell : Vector2i) -> void:
+func end_drag_selection(cell : Vector2i) -> void:
 	point_2 = cell
 	mode = Mode.SELECTED
 	selection_updated.emit()

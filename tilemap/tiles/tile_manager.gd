@@ -26,7 +26,22 @@ enum Tile {
 	NEXT_LETTER,
 	FILTER,
 	SPLITTER,
-	
+	GOAL,
+	SHIFT,
+}
+
+enum Ore {
+	A = 0,
+	E = 1,
+	L = 2,
+	R = 3,
+}
+
+const ore_letters : Dictionary[Ore, String] = {
+	Ore.A : "a",
+	Ore.E : "e",
+	Ore.L : "l",
+	Ore.R : "r",
 }
 
 const direction_vectors := {
@@ -69,6 +84,11 @@ func get_direction_from_transform(alt_tile : int) -> Direction:
 
 func is_transform_flipped(alt_tile : int) -> bool:
 	return flipped_direction_transforms.find_key(alt_tile) != null
+
+func get_ore_letter(ore_source_id : int) -> String:
+	if ore_letters.has(ore_source_id as Ore):
+		return ore_letters[ore_source_id as Ore]
+	return ""
 
 func get_tile_size(tile : Tile) -> Vector2i:
 	if not tileset:

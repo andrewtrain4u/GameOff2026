@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://dcydvs1qdue5e"]
+[gd_scene format=4 uid="uid://dcydvs1qdue5e"]
 
 [ext_resource type="TileSet" uid="uid://cbmhqkv62r27w" path="res://tilemap/tiles/tileset.tres" id="1_0xm2m"]
 [ext_resource type="Script" uid="uid://c4gs5ambg6v7e" path="res://tilemap/tilemap_editor.gd" id="2_h2yge"]
@@ -6,27 +6,139 @@
 [ext_resource type="PackedScene" uid="uid://dw2ii20enyqyj" path="res://game_ui/UI.tscn" id="4_1bvp3"]
 [ext_resource type="Script" uid="uid://ro07wpmaras" path="res://items/item_manager.gd" id="4_lquwl"]
 [ext_resource type="PackedScene" uid="uid://bg7t3fm0ne8ej" path="res://items/item.tscn" id="5_7mycd"]
+[ext_resource type="PackedScene" uid="uid://bq604jtts0eqo" path="res://tilemap/particles.tscn" id="6_cegan"]
 [ext_resource type="Script" uid="uid://cqktbtvk2xq4x" path="res://tilemap/hover_layer.gd" id="7_272bh"]
 [ext_resource type="Script" uid="uid://bmeo6r3djm5le" path="res://camera_controller.gd" id="8_cam2d"]
 [ext_resource type="Resource" path="res://tilemap/selection_manager.tres" id="9_selmgr"]
-[ext_resource type="Script" path="res://tilemap/selection_box.gd" id="10_selbox"]
+[ext_resource type="Script" uid="uid://d3cdvwx62wh4g" path="res://tilemap/selection_box.gd" id="10_selbox"]
+[ext_resource type="Texture2D" uid="uid://byehss8lbpjjt" path="res://tilemap/ores/a_ore.svg" id="11_w48qg"]
+[ext_resource type="Texture2D" uid="uid://e3k3pf1yn2hs" path="res://tilemap/ores/e_ore.svg" id="12_vivmo"]
+[ext_resource type="Texture2D" uid="uid://du8dhb35g3i8k" path="res://tilemap/ores/l_ore.svg" id="13_2cqfq"]
+[ext_resource type="Texture2D" uid="uid://bar1324ubpsa8" path="res://tilemap/ores/r_ore.svg" id="14_yaehf"]
+[ext_resource type="Script" uid="uid://cnhjvmsxleuqc" path="res://game_ui/goal_tracker.gd" id="15_gtrack"]
+[ext_resource type="Script" uid="uid://cm86yo5e6emx6" path="res://game_ui/goal_requirement.gd" id="16_greq"]
+[ext_resource type="Resource" uid="uid://cur0d8lwgpkvm" path="res://game_ui/progression_manager.tres" id="17_progmgr"]
+[ext_resource type="FontFile" uid="uid://rew66uybrcqv" path="res://game_ui/fonts/Interstate-Bold Square.ttf" id="18_font"]
+[ext_resource type="Script" uid="uid://bb2qriangm7vd" path="res://tilemap/particle_player.gd" id="19_pplay"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_074og"]
+texture = ExtResource("11_w48qg")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cegan"]
+texture = ExtResource("12_vivmo")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_82xsv"]
+texture = ExtResource("13_2cqfq")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_getpj"]
+texture = ExtResource("14_yaehf")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_ostoq"]
+tile_size = Vector2i(64, 64)
+sources/0 = SubResource("TileSetAtlasSource_074og")
+sources/1 = SubResource("TileSetAtlasSource_cegan")
+sources/2 = SubResource("TileSetAtlasSource_82xsv")
+sources/3 = SubResource("TileSetAtlasSource_getpj")
+
+[sub_resource type="Resource" id="Resource_goal1"]
+script = ExtResource("16_greq")
+goal_string = "a"
+unlocked_tiles = Array[int]([2, 7])
+
+[sub_resource type="Resource" id="Resource_2cqfq"]
+script = ExtResource("16_greq")
+goal_string = "ab"
+required_amount = 25
+points_per_item = 2
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_yaehf"]
+script = ExtResource("16_greq")
+goal_string = "cab"
+required_amount = 40
+points_per_item = 4
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_074og"]
+script = ExtResource("16_greq")
+goal_string = "bale"
+required_amount = 50
+points_per_item = 8
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_cegan"]
+script = ExtResource("16_greq")
+goal_string = "Hello World"
+required_amount = 1000
+points_per_item = 25
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="LabelSettings" id="LabelSettings_goal"]
+font = ExtResource("18_font")
+font_size = 20
+font_color = Color(0, 0, 0, 1)
+outline_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_goal_bg"]
+bg_color = Color(0.9, 0.9, 0.9, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_goal_fill"]
+bg_color = Color(0.2, 0.72, 0.35, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="Node2D" type="Node2D" unique_id=1638878555]
 
 [node name="PlacementLayer" type="TileMapLayer" parent="." unique_id=1233689417]
+tile_map_data = PackedByteArray("AAAAAAAACgAAAAAAAAA=")
 tile_set = ExtResource("1_0xm2m")
 
-[node name="TileEditor" type="Node2D" parent="PlacementLayer" unique_id=397894169 node_paths=PackedStringArray("tilemap", "item_manager")]
+[node name="TileEditor" type="Node2D" parent="PlacementLayer" unique_id=397894169 node_paths=PackedStringArray("tilemap", "ore_layer", "item_manager", "particle_player")]
 script = ExtResource("2_h2yge")
 tilemap = NodePath("..")
+ore_layer = NodePath("../../OreLayer")
 tile_manager = ExtResource("3_h2yge")
 selection_manager = ExtResource("9_selmgr")
+progression_manager = ExtResource("17_progmgr")
 item_manager = NodePath("../ItemManager")
+particle_player = NodePath("ParticlePlayer")
 
-[node name="ItemManager" type="Node2D" parent="PlacementLayer" unique_id=1294818521 node_paths=PackedStringArray("tilemap")]
+[node name="ParticlePlayer" type="Node2D" parent="PlacementLayer/TileEditor" unique_id=1451925293 node_paths=PackedStringArray("tilemap")]
+script = ExtResource("19_pplay")
+particle_scene = ExtResource("6_cegan")
+tilemap = NodePath("../..")
+tile_manager = ExtResource("3_h2yge")
+
+[node name="ItemManager" type="Node2D" parent="PlacementLayer" unique_id=1294818521 node_paths=PackedStringArray("tilemap", "ore_layer")]
 script = ExtResource("4_lquwl")
 tilemap = NodePath("..")
+ore_layer = NodePath("../../OreLayer")
 tile_manager = ExtResource("3_h2yge")
+progression_manager = ExtResource("17_progmgr")
 item_scene = ExtResource("5_7mycd")
 
 [node name="SelectionBox" type="Node2D" parent="PlacementLayer" unique_id=1987654321 node_paths=PackedStringArray("tilemap")]
@@ -42,10 +154,49 @@ tile_set = ExtResource("1_0xm2m")
 script = ExtResource("7_272bh")
 tile_manager = ExtResource("3_h2yge")
 selection_manager = ExtResource("9_selmgr")
+progression_manager = ExtResource("17_progmgr")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1525215801]
 zoom = Vector2(0.4, 0.4)
 script = ExtResource("8_cam2d")
+
+[node name="OreLayer" type="TileMapLayer" parent="." unique_id=2112776849]
+z_index = -1
+tile_map_data = PackedByteArray("AAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAGAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAFAAUAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAUAAAAAAAAAAAAGAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAAHAAgAAAAAAAAAAAAIAAUAAAAAAAAAAAAIAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAEAAYAAAAAAAAAAAAEAAUAAAAAAAAAAAADAAUAAAAAAAAAAAADAAYAAAAAAAAAAAD0//n/AQAAAAAAAADz//r/AQAAAAAAAADz//v/AQAAAAAAAADz//z/AQAAAAAAAAD0//z/AQAAAAAAAAD0//v/AQAAAAAAAAD0//r/AQAAAAAAAADz//n/AQAAAAAAAADz//3/AQAAAAAAAAD0//7/AQAAAAAAAAD0////AQAAAAAAAAD1//7/AQAAAAAAAAD1//3/AQAAAAAAAAD1//z/AQAAAAAAAAD1//v/AQAAAAAAAAD1//r/AQAAAAAAAAD0//3/AQAAAAAAAADz//7/AQAAAAAAAADy//z/AQAAAAAAAADy//v/AQAAAAAAAADy//3/AQAAAAAAAADy//r/AQAAAAAAAAACAPP/AgAAAAAAAAACAPT/AgAAAAAAAAACAPX/AgAAAAAAAAADAPb/AgAAAAAAAAAEAPb/AgAAAAAAAAAEAPX/AgAAAAAAAAAFAPT/AgAAAAAAAAAFAPP/AgAAAAAAAAAEAPP/AgAAAAAAAAADAPP/AgAAAAAAAAAEAPT/AgAAAAAAAAADAPX/AgAAAAAAAAADAPT/AgAAAAAAAAACAPL/AgAAAAAAAAABAPL/AgAAAAAAAAABAPP/AgAAAAAAAAABAPT/AgAAAAAAAAADAPL/AgAAAAAAAAAEAPL/AgAAAAAAAAAEAPH/AgAAAAAAAAADAPH/AgAAAAAAAAACAPH/AgAAAAAAAAD1/woAAwAAAAAAAAD2/woAAwAAAAAAAAD3/woAAwAAAAAAAAD3/wsAAwAAAAAAAAD4/wsAAwAAAAAAAAD4/wwAAwAAAAAAAAD4/w0AAwAAAAAAAAD3/w0AAwAAAAAAAAD2/w0AAwAAAAAAAAD1/w0AAwAAAAAAAAD0/w0AAwAAAAAAAADz/wwAAwAAAAAAAADz/wsAAwAAAAAAAADz/woAAwAAAAAAAAD0/wkAAwAAAAAAAAD1/wkAAwAAAAAAAAD2/wsAAwAAAAAAAAD2/wwAAwAAAAAAAAD1/wwAAwAAAAAAAAD1/wsAAwAAAAAAAAD3/wwAAwAAAAAAAAD0/wsAAwAAAAAAAAD0/woAAwAAAAAAAAD0/wwAAwAAAAAAAAA=")
+tile_set = SubResource("TileSet_ostoq")
+
+[node name="GoalTracker" type="VBoxContainer" parent="." unique_id=1748291034 node_paths=PackedStringArray("item_manager", "goal_label", "progress_bar")]
+z_index = 5
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -78.0
+offset_top = 2.0
+offset_right = 142.0
+offset_bottom = 62.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("15_gtrack")
+goals = Array[ExtResource("16_greq")]([SubResource("Resource_goal1"), SubResource("Resource_2cqfq"), SubResource("Resource_yaehf"), SubResource("Resource_074og"), SubResource("Resource_cegan")])
+progression_manager = ExtResource("17_progmgr")
+item_manager = NodePath("../PlacementLayer/ItemManager")
+goal_label = NodePath("GoalLabel")
+progress_bar = NodePath("GoalProgressBar")
+
+[node name="GoalLabel" type="Label" parent="GoalTracker" unique_id=1748291035]
+layout_mode = 2
+text = "Goal"
+label_settings = SubResource("LabelSettings_goal")
+horizontal_alignment = 1
+
+[node name="GoalProgressBar" type="ProgressBar" parent="GoalTracker" unique_id=1748291036]
+custom_minimum_size = Vector2(220, 24)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_goal_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_goal_fill")
+step = 1.0
+show_percentage = false
 
 [connection signal="tile_placed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_placed"]
 [connection signal="tile_removed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_removed"]

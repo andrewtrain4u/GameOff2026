@@ -16,7 +16,7 @@ func _on_mode_changed(_new_mode : SelectionManager.Mode) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	if selection_manager.mode != SelectionManager.Mode.SELECTING_SECOND and selection_manager.mode != SelectionManager.Mode.SELECTED:
+	if selection_manager.mode != SelectionManager.Mode.SELECTING and selection_manager.mode != SelectionManager.Mode.SELECTED:
 		return
 	if not tilemap or not tilemap.tile_set:
 		return

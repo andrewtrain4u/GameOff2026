@@ -3,8 +3,168 @@
 [ext_resource type="Script" uid="uid://bppoagu05y2i8" path="res://game_ui/inventory/inventory.gd" id="1_f2d2j"]
 [ext_resource type="PackedScene" uid="uid://d1vs2133fo8fp" path="res://game_ui/inventory/inventory_button.tscn" id="1_nps4n"]
 [ext_resource type="Resource" uid="uid://cc1gsv4qq5yn3" path="res://tilemap/tiles/tile_manager.tres" id="2_ybuf2"]
-[ext_resource type="Resource" path="res://tilemap/selection_manager.tres" id="3_selmgr"]
-[ext_resource type="Theme" uid="uid://byeecjvb2l6hy" path="res://game_ui/inventory/inventory_theme.tres" id="4_theme"]
+[ext_resource type="Resource" path="res://game_ui/progression_manager.tres" id="3_progmgr"]
+[ext_resource type="Script" path="res://game_ui/hud_controller.gd" id="4_hud"]
+[ext_resource type="Script" path="res://game_ui/shop/point_shop.gd" id="5_shop"]
+[ext_resource type="FontFile" uid="uid://rew66uybrcqv" path="res://game_ui/fonts/Interstate-Bold Square.ttf" id="6_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0.9, 0.94, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+bg_color = Color(0.8, 0.86, 0.96, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
+bg_color = Color(0.88, 0.88, 0.88, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.55, 0.55, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_panel"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_selected"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_unselected"]
+bg_color = Color(0.9, 0.9, 0.9, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(0.35, 0.35, 0.35, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+
+[sub_resource type="Theme" id="Theme_shop_ui"]
+default_font = ExtResource("6_font")
+default_font_size = 16
+Button/colors/font_color = Color(0, 0, 0, 1)
+Button/colors/font_disabled_color = Color(0.45, 0.45, 0.45, 1)
+Button/colors/font_focus_color = Color(0, 0, 0, 1)
+Button/colors/font_hover_color = Color(0, 0, 0, 1)
+Button/colors/font_pressed_color = Color(0, 0, 0, 1)
+Button/styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+Button/styles/focus = SubResource("StyleBoxFlat_btn_hover")
+Button/styles/hover = SubResource("StyleBoxFlat_btn_hover")
+Button/styles/normal = SubResource("StyleBoxFlat_btn_normal")
+Button/styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+Label/colors/font_color = Color(0, 0, 0, 1)
+TabContainer/colors/font_selected_color = Color(0, 0, 0, 1)
+TabContainer/colors/font_unselected_color = Color(0.35, 0.35, 0.35, 1)
+TabContainer/styles/panel = SubResource("StyleBoxFlat_tab_panel")
+TabContainer/styles/tab_selected = SubResource("StyleBoxFlat_tab_selected")
+TabContainer/styles/tab_unselected = SubResource("StyleBoxFlat_tab_unselected")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_panel"]
+bg_color = Color(1, 1, 1, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shop_window"]
+bg_color = Color(1, 1, 1, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 12
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=91359172]
 
@@ -19,12 +179,12 @@ grow_vertical = 0
 current_tab = 0
 script = ExtResource("1_f2d2j")
 tile_manager = ExtResource("2_ybuf2")
-selection_manager = ExtResource("3_selmgr")
+progression_manager = ExtResource("3_progmgr")
 button_scene = ExtResource("1_nps4n")
 movement_hbox = NodePath("Movement")
 movement_tiles = Array[int]([1, 5, 6, 8, 9])
 processing_hbox = NodePath("Processing")
-processing_tiles = Array[int]([2, 3, 4, 7])
+processing_tiles = Array[int]([2, 3, 4, 7, 11])
 
 [node name="Movement" type="HBoxContainer" parent="Inventory" unique_id=177986910]
 layout_mode = 2
@@ -35,30 +195,160 @@ visible = false
 layout_mode = 2
 metadata/_tab_index = 1
 
-[node name="SelectionTools" type="HBoxContainer" parent="." unique_id=987654321]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
+[node name="HUD" type="Control" parent="." unique_id=184001001 node_paths=PackedStringArray("points_label", "shop_button", "point_shop", "completed_goals_list")]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = -110.0
-offset_right = -10.0
-offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_shop_ui")
+script = ExtResource("4_hud")
+progression_manager = ExtResource("3_progmgr")
+points_label = NodePath("ScorePanel/HBoxContainer/PointsLabel")
+shop_button = NodePath("ScorePanel/HBoxContainer/ShopButton")
+point_shop = NodePath("../PointShopWindow")
+completed_goals_list = NodePath("CompletedGoalsPanel/VBoxContainer/CompletedGoalsList")
+hud_font = ExtResource("6_font")
+
+[node name="CompletedGoalsPanel" type="PanelContainer" parent="HUD" unique_id=184001002]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 1
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 236.0
+offset_bottom = 86.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/CompletedGoalsPanel" unique_id=184001003]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="HUD/CompletedGoalsPanel/VBoxContainer" unique_id=184001004]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Completed Goals"
+
+[node name="HSeparator" type="HSeparator" parent="HUD/CompletedGoalsPanel/VBoxContainer" unique_id=184001005]
+layout_mode = 2
+
+[node name="CompletedGoalsList" type="VBoxContainer" parent="HUD/CompletedGoalsPanel/VBoxContainer" unique_id=184001006]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ScorePanel" type="PanelContainer" parent="HUD" unique_id=184001007]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -280.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 72.0
 grow_horizontal = 0
-grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
 
-[node name="SelectButton" type="Button" parent="SelectionTools" unique_id=987654322]
-custom_minimum_size = Vector2(100, 100)
+[node name="HBoxContainer" type="HBoxContainer" parent="HUD/ScorePanel" unique_id=184001008]
 layout_mode = 2
-theme = ExtResource("4_theme")
-text = "Select"
+theme_override_constants/separation = 16
+alignment = 2
 
-[node name="PasteButton" type="Button" parent="SelectionTools" unique_id=987654323]
-custom_minimum_size = Vector2(100, 100)
+[node name="PointsLabel" type="Label" parent="HUD/ScorePanel/HBoxContainer" unique_id=184001009]
 layout_mode = 2
-theme = ExtResource("4_theme")
-text = "Paste"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Points: 0"
+vertical_alignment = 1
 
-[connection signal="pressed" from="SelectionTools/SelectButton" to="Inventory" method="_on_select_button_pressed"]
-[connection signal="pressed" from="SelectionTools/PasteButton" to="Inventory" method="_on_paste_button_pressed"]
+[node name="ShopButton" type="Button" parent="HUD/ScorePanel/HBoxContainer" unique_id=184001010]
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+text = "Point Shop"
+
+[node name="PointShopWindow" type="PanelContainer" parent="." unique_id=184002001 node_paths=PackedStringArray("header_bar", "points_label", "stats_label", "close_button", "shop_tabs", "tiles_list", "upgrades_list")]
+visible = false
+custom_minimum_size = Vector2(560, 440)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -220.0
+offset_right = 280.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_shop_ui")
+theme_override_styles/panel = SubResource("StyleBoxFlat_shop_window")
+script = ExtResource("5_shop")
+progression_manager = ExtResource("3_progmgr")
+tile_manager = ExtResource("2_ybuf2")
+header_bar = NodePath("MainVBox/HeaderBar")
+points_label = NodePath("MainVBox/HeaderBar/ShopPointsLabel")
+stats_label = NodePath("MainVBox/StatsLabel")
+close_button = NodePath("MainVBox/HeaderBar/CloseButton")
+shop_tabs = NodePath("MainVBox/ShopTabs")
+tiles_list = NodePath("MainVBox/ShopTabs/Tile Unlocks/TilesList")
+upgrades_list = NodePath("MainVBox/ShopTabs/Upgrades/UpgradesList")
+shop_font = ExtResource("6_font")
+
+[node name="MainVBox" type="VBoxContainer" parent="PointShopWindow" unique_id=184002002]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderBar" type="HBoxContainer" parent="PointShopWindow/MainVBox" unique_id=184002003]
+layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 6
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="PointShopWindow/MainVBox/HeaderBar" unique_id=184002004]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Point Shop"
+
+[node name="ShopPointsLabel" type="Label" parent="PointShopWindow/MainVBox/HeaderBar" unique_id=184002005]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Points: 0"
+
+[node name="CloseButton" type="Button" parent="PointShopWindow/MainVBox/HeaderBar" unique_id=184002006]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+text = "X"
+
+[node name="StatsLabel" type="Label" parent="PointShopWindow/MainVBox" unique_id=184002007]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 14
+text = "Speed: 100%   |   Tunnel Range: 5"
+horizontal_alignment = 1
+
+[node name="ShopTabs" type="TabContainer" parent="PointShopWindow/MainVBox" unique_id=184002008]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Tile Unlocks" type="ScrollContainer" parent="PointShopWindow/MainVBox/ShopTabs" unique_id=184002009]
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 0
+
+[node name="TilesList" type="VBoxContainer" parent="PointShopWindow/MainVBox/ShopTabs/Tile Unlocks" unique_id=184002010]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Upgrades" type="ScrollContainer" parent="PointShopWindow/MainVBox/ShopTabs" unique_id=184002011]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 1
+
+[node name="UpgradesList" type="VBoxContainer" parent="PointShopWindow/MainVBox/ShopTabs/Upgrades" unique_id=184002012]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
