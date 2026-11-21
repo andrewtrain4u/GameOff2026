@@ -7,7 +7,6 @@ signal tile_removed(tile : TileManager.Tile, cell_coords : Vector2i)
 @export var ore_layer : TileMapLayer
 @export var tile_manager : TileManager
 @export var selection_manager : SelectionManager
-@export var progression_manager : ProgressionManager
 @export var item_manager : ItemManager
 @export var particle_player : ParticlePlayer
 @export var placement_delay : float = 0.15
@@ -33,6 +32,8 @@ class PendingPlacement:
 		rect = p_rect
 
 var pending_placements : Array[PendingPlacement] = []
+var has_last_drag_conveyor : bool = false
+var last_drag_conveyor_cell : Vector2i = Vector2i.ZERO
 
 func _ready() -> void:
 	assert(tilemap, "TileMap node not found! Check the export")
@@ -41,11 +42,14 @@ func _ready() -> void:
 	assert(selection_manager, "Selection Manager not found! Check the export")
 	assert(item_manager, "Item Manager not found! Check the export")
 	
-	if progression_manager != null and not progression_manager.is_tile_unlocked(tile_manager.active_tile):
-		tile_manager.active_tile = TileManager.Tile.AIR
+	
+	tile_manager.active_tile = TileManager.Tile.AIR
 
 func _process(delta: float) -> void:
 	_update_pending_placements(delta)
+
+	if not Input.is_action_pressed("Place") or not tile_manager.is_conveyor_tile(tile_manager.active_tile):
+		has_last_drag_conveyor = false
 
 	var viewport : Viewport = get_viewport()
 	var hovered_control : Control = viewport.gui_get_hovered_control()
@@ -106,7 +110,9 @@ func _process(delta: float) -> void:
 		SelectionManager.Mode.NONE:
 			if Input.is_action_pressed("Place") and not Input.is_key_pressed(KEY_SHIFT):
 				var active_tile : TileManager.Tile = tile_manager.active_tile
-				if active_tile != TileManager.Tile.AIR and can_place_tile(cell_coords, active_tile, tile_manager.direction, tile_manager.is_flipped):
+				if tile_manager.is_conveyor_tile(active_tile):
+					_handle_conveyor_drag_placement(active_tile, cell_coords)
+				elif active_tile != TileManager.Tile.AIR and can_place_tile(cell_coords, active_tile, tile_manager.direction, tile_manager.is_flipped):
 					queue_tile_placement(active_tile, cell_coords, tile_manager.direction, tile_manager.is_flipped, "")
 			
 			if Input.is_action_pressed("Delete"):
@@ -117,6 +123,99 @@ func _process(delta: float) -> void:
 			
 			if Input.is_action_just_pressed("Flip"):
 				tile_manager.flip_active_tile()
+
+func _handle_conveyor_drag_placement(active_tile : TileManager.Tile, target_cell : Vector2i) -> void:
+	if not has_last_drag_conveyor:
+		if can_place_tile(target_cell, active_tile, tile_manager.direction, tile_manager.is_flipped):
+			queue_tile_placement(active_tile, target_cell, tile_manager.direction, tile_manager.is_flipped, "")
+			has_last_drag_conveyor = true
+			last_drag_conveyor_cell = target_cell
+		elif _is_conveyor_at_or_pending(target_cell):
+			has_last_drag_conveyor = true
+			last_drag_conveyor_cell = target_cell
+		return
+
+	if target_cell == last_drag_conveyor_cell:
+		return
+
+	var path_cells : Array[Vector2i] = _get_conveyor_drag_path(last_drag_conveyor_cell, target_cell)
+	for next_cell : Vector2i in path_cells:
+		var step : Vector2i = next_cell - last_drag_conveyor_cell
+		var step_dir : TileManager.Direction = tile_manager.get_direction_from_vector(step)
+		tile_manager.direction = step_dir
+		_redirect_conveyor_at(last_drag_conveyor_cell, step_dir)
+
+		if can_place_tile(next_cell, active_tile, tile_manager.direction, tile_manager.is_flipped):
+			queue_tile_placement(active_tile, next_cell, tile_manager.direction, tile_manager.is_flipped, "")
+			last_drag_conveyor_cell = next_cell
+		elif _is_conveyor_at_or_pending(next_cell):
+			last_drag_conveyor_cell = next_cell
+		else:
+			break
+
+func _get_conveyor_drag_path(from_cell : Vector2i, to_cell : Vector2i) -> Array[Vector2i]:
+	var path : Array[Vector2i] = []
+	var diff : Vector2i = to_cell - from_cell
+	var cur : Vector2i = from_cell
+	var cur_dir_vec : Vector2i = tile_manager.get_direction_vector(tile_manager.direction)
+
+	# Prefer continuing along the current conveyor direction first before turning
+	var x_first : bool = true
+	if cur_dir_vec.x != 0 and signi(diff.x) == cur_dir_vec.x:
+		x_first = true
+	elif cur_dir_vec.y != 0 and signi(diff.y) == cur_dir_vec.y:
+		x_first = false
+	elif abs(diff.y) > abs(diff.x):
+		x_first = false
+
+	# If the preferred intermediate corner cell is blocked by a non-conveyor tile, try the other axis first
+	if diff.x != 0 and diff.y != 0:
+		var first_corner : Vector2i = Vector2i(to_cell.x, from_cell.y) if x_first else Vector2i(from_cell.x, to_cell.y)
+		if not can_place_tile(first_corner, TileManager.Tile.CONVEYOR) and not _is_conveyor_at_or_pending(first_corner):
+			x_first = not x_first
+
+	if x_first:
+		var step_x : int = signi(diff.x)
+		while cur.x != to_cell.x:
+			cur.x += step_x
+			path.append(cur)
+		var step_y : int = signi(diff.y)
+		while cur.y != to_cell.y:
+			cur.y += step_y
+			path.append(cur)
+	else:
+		var step_y : int = signi(diff.y)
+		while cur.y != to_cell.y:
+			cur.y += step_y
+			path.append(cur)
+		var step_x : int = signi(diff.x)
+		while cur.x != to_cell.x:
+			cur.x += step_x
+			path.append(cur)
+
+	return path
+
+func _is_conveyor_at_or_pending(cell_coords : Vector2i) -> bool:
+	for pending : PendingPlacement in pending_placements:
+		if pending.cell_coords == cell_coords and tile_manager.is_conveyor_tile(pending.tile):
+			return true
+	var existing_tile : TileManager.Tile = tilemap.get_cell_source_id(cell_coords) as TileManager.Tile
+	return tile_manager.is_conveyor_tile(existing_tile)
+
+func _redirect_conveyor_at(cell_coords : Vector2i, new_dir : TileManager.Direction) -> void:
+	for pending : PendingPlacement in pending_placements:
+		if pending.cell_coords == cell_coords and tile_manager.is_conveyor_tile(pending.tile):
+			pending.direction = new_dir
+			return
+
+	var existing_tile : TileManager.Tile = tilemap.get_cell_source_id(cell_coords) as TileManager.Tile
+	if tile_manager.is_conveyor_tile(existing_tile):
+		var alt_tile : int = tilemap.get_cell_alternative_tile(cell_coords)
+		var flipped : bool = tile_manager.is_transform_flipped(alt_tile)
+		var new_alt : int = tile_manager.get_direction_transform(new_dir, flipped)
+		tilemap.set_cell(cell_coords, existing_tile, Vector2i.ZERO, new_alt)
+		tile_placed.emit(existing_tile, cell_coords, tile_manager.get_direction_vector(new_dir), flipped, "")
+		_update_conveyor_and_neighbors(cell_coords)
 
 func queue_tile_placement(tile : TileManager.Tile, cell_coords : Vector2i, dir : TileManager.Direction, flipped : bool, filter_text : String = "") -> void:
 	if particle_player != null:
@@ -143,6 +242,57 @@ func _finalize_tile_placement(tile : TileManager.Tile, cell_coords : Vector2i, d
 	var alt_tile : int = tile_manager.get_direction_transform(dir, flipped)
 	tilemap.set_cell(cell_coords, tile, Vector2i.ZERO, alt_tile)
 	tile_placed.emit(tile, cell_coords, tile_manager.get_direction_vector(dir), flipped, filter_text)
+	if tile_manager.is_conveyor_tile(tile):
+		_update_conveyor_and_neighbors(cell_coords)
+
+func _update_conveyor_and_neighbors(cell_coords : Vector2i) -> void:
+	_update_conveyor_autotile(cell_coords)
+	for dir_vec : Vector2i in TileManager.direction_vectors.values():
+		_update_conveyor_autotile(cell_coords + dir_vec)
+
+func _update_conveyor_autotile(cell_coords : Vector2i) -> void:
+	var current_tile : TileManager.Tile = tilemap.get_cell_source_id(cell_coords) as TileManager.Tile
+	if not tile_manager.is_conveyor_tile(current_tile):
+		return
+
+	var current_alt : int = tilemap.get_cell_alternative_tile(cell_coords)
+	var out_dir : TileManager.Direction = tile_manager.get_direction_from_transform(current_alt)
+	var out_vec : Vector2i = tile_manager.get_direction_vector(out_dir)
+
+	# Relative to out_dir:
+	# Behind is -out_vec
+	# Right side (when facing out_dir) is Vector2i(-out_vec.y, out_vec.x)
+	# Left side (when facing out_dir) is Vector2i(out_vec.y, -out_vec.x)
+	var behind_vec : Vector2i = -out_vec
+	var right_side_vec : Vector2i = Vector2i(-out_vec.y, out_vec.x)
+	var left_side_vec : Vector2i = Vector2i(out_vec.y, -out_vec.x)
+
+	var has_behind : bool = _does_conveyor_feed_into(cell_coords + behind_vec, cell_coords)
+	var has_right : bool = _does_conveyor_feed_into(cell_coords + right_side_vec, cell_coords)
+	var has_left : bool = _does_conveyor_feed_into(cell_coords + left_side_vec, cell_coords)
+
+	var target_tile : TileManager.Tile = TileManager.Tile.CONVEYOR
+	var target_flipped : bool = false
+
+	if not has_behind and (has_right != has_left):
+		target_tile = TileManager.Tile.CONVEYOR_CORNER
+		# Base conveyor_corner.svg faces UP and takes input from the RIGHT (unflipped).
+		# When input comes from the LEFT side relative to output, flip horizontally.
+		target_flipped = has_left
+
+	var target_alt : int = tile_manager.get_direction_transform(out_dir, target_flipped)
+	if current_tile != target_tile or current_alt != target_alt:
+		tilemap.set_cell(cell_coords, target_tile, Vector2i.ZERO, target_alt)
+		tile_placed.emit(target_tile, cell_coords, out_vec, target_flipped, "")
+
+func _does_conveyor_feed_into(from_cell : Vector2i, to_cell : Vector2i) -> bool:
+	var neighbor_tile : TileManager.Tile = tilemap.get_cell_source_id(from_cell) as TileManager.Tile
+	if not tile_manager.is_conveyor_tile(neighbor_tile):
+		return false
+	var neighbor_alt : int = tilemap.get_cell_alternative_tile(from_cell)
+	var neighbor_dir : TileManager.Direction = tile_manager.get_direction_from_transform(neighbor_alt)
+	var neighbor_out_vec : Vector2i = tile_manager.get_direction_vector(neighbor_dir)
+	return from_cell + neighbor_out_vec == to_cell
 
 func copy_selection(cut : bool = false) -> void:
 	var rect : Rect2i = selection_manager.get_selection_rect()
@@ -184,9 +334,6 @@ func can_place_tile(cell_coords : Vector2i, tile : TileManager.Tile, dir : TileM
 	if tile == TileManager.Tile.GOAL:
 		return false
 	
-	if progression_manager != null and not progression_manager.is_tile_unlocked(tile):
-		return false
-	
 	if tile == TileManager.Tile.SOURCE:
 		var ore_id : int = ore_layer.get_cell_source_id(cell_coords)
 		if tile_manager.get_ore_letter(ore_id).is_empty():
@@ -223,6 +370,8 @@ func delete_tile(cell_coords : Vector2i) -> void:
 			return
 		tilemap.erase_cell(origin_coords)
 		tile_removed.emit(removed_tile, origin_coords)
+		if tile_manager.is_conveyor_tile(removed_tile):
+			_update_conveyor_and_neighbors(origin_coords)
 
 func is_cell_in_large_tile(cell_coords : Vector2i) -> bool:
 	return get_large_tile_origin(cell_coords) != null

@@ -7,7 +7,6 @@ signal goal_item_submitted(item_text : String)
 @export var tilemap : TileMapLayer
 @export var ore_layer : TileMapLayer
 @export var tile_manager : TileManager
-@export var progression_manager : ProgressionManager
 @export var item_scene : PackedScene
 @export var max_pool_size : int = 50
 @export var move_speed : float = 256.0
@@ -39,16 +38,6 @@ func _process(delta: float) -> void:
 	for item : Item in active_items:
 		_update_item_movement(item, delta)
 
-func get_speed_multiplier() -> float:
-	if progression_manager != null:
-		return progression_manager.get_speed_multiplier()
-	return 1.0
-
-func get_tunnel_range_bonus() -> int:
-	if progression_manager != null:
-		return progression_manager.get_tunnel_range_bonus()
-	return 0
-
 func _update_item_movement(item : Item, delta : float) -> void:
 	if not item.is_moving:
 		var current_tile_data : TrackedTileData = tracked_tiles.get(item.cell_pos)
@@ -63,15 +52,14 @@ func _update_item_movement(item : Item, delta : float) -> void:
 		
 		if occupied_cells.has(next_cell):
 			return
-		
+			
 		item.target_cell = next_cell
 		item.is_moving = true
 		occupied_cells[next_cell] = item
 	
 	if item.is_moving:
 		var target_pos : Vector2 = tilemap.map_to_local(item.target_cell)
-		var effective_speed : float = move_speed * get_speed_multiplier()
-		item.position = item.position.move_toward(target_pos, effective_speed * delta)
+		item.position = item.position.move_toward(target_pos, move_speed * delta)
 		if item.position.is_equal_approx(target_pos):
 			item.position = target_pos
 			if occupied_cells.get(item.cell_pos) == item:

@@ -51,11 +51,24 @@ class ConveyorTileData extends TrackedTileData:
 		super(pos, type, manager, new_tilemap, dir, flipped)
 		is_conveyor = true
 
+class ConveyorCornerTileData extends TrackedTileData:
+	const TILE : TileManager.Tile = TileManager.Tile.CONVEYOR_CORNER
+
+	func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
+		super(pos, type, manager, new_tilemap, dir, flipped)
+		is_conveyor = true
+
 class FilterTileData extends TrackedTileData:
 	const TILE : TileManager.Tile = TileManager.Tile.FILTER
+	const COMPACT_SIZE := Vector2(30.0, 20.0)
+	const EXPANDED_MIN_SIZE := Vector2(64.0, 48.0)
+	const FILTER_THEME : Theme = preload("res://tilemap/tiles/filter/filter_theme.tres")
+	
+
 	var filter_text : String = ""
 	var line_edit : LineEdit
 	var line_edit_cell := Vector2i(-1, 0)
+	var _is_expanded : bool = false
 
 	func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
 		super(pos, type, manager, new_tilemap, dir, flipped)
@@ -66,37 +79,66 @@ class FilterTileData extends TrackedTileData:
 		line_edit = LineEdit.new()
 		line_edit.placeholder_text = "Filter"
 		line_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		line_edit.size = Vector2(64.0, 64.0)
-		line_edit.position = tilemap.map_to_local(get_global_cell(line_edit_cell)) - line_edit.size / 2.0
-		line_edit.visible = false
+		line_edit.expand_to_text_length = false
+		line_edit.visible = true
 		line_edit.z_index = 10
 		line_edit.text_changed.connect(_on_text_changed)
 		line_edit.text_submitted.connect(_on_text_submitted)
+		line_edit.theme = FILTER_THEME
 		item_manager.add_child(line_edit)
+		_apply_box_layout(false)
 
 	func set_filter_text(new_text : String) -> void:
 		filter_text = new_text
 		if is_instance_valid(line_edit):
 			line_edit.text = new_text
+			_apply_box_layout(_is_expanded)
 
 	func _on_text_changed(new_text : String) -> void:
 		filter_text = new_text
+		_apply_box_layout(_is_expanded)
 
 	func _on_text_submitted(_new_text : String) -> void:
 		if is_instance_valid(line_edit):
 			line_edit.release_focus()
 
+	func _apply_box_layout(expanded : bool) -> void:
+		if not is_instance_valid(line_edit):
+			return
+		_is_expanded = expanded
+		var cell_center : Vector2 = tilemap.map_to_local(get_global_cell(line_edit_cell))
+		if expanded:
+			line_edit.placeholder_text = "Filter"
+			line_edit.expand_to_text_length = true
+			line_edit.custom_minimum_size = EXPANDED_MIN_SIZE
+			line_edit.z_index = 20
+			line_edit.reset_size()
+			var display_str : String = filter_text if not filter_text.is_empty() else line_edit.placeholder_text
+			var text_width : float = EXPANDED_MIN_SIZE.x
+			var target_width : float = maxf(EXPANDED_MIN_SIZE.x, maxf(line_edit.size.x, text_width))
+			line_edit.size = Vector2(target_width, EXPANDED_MIN_SIZE.y)
+		else:
+			line_edit.placeholder_text = "..."
+			line_edit.expand_to_text_length = false
+			line_edit.custom_minimum_size = Vector2.ZERO
+			line_edit.z_index = 10
+			line_edit.size = COMPACT_SIZE
+		
+		line_edit.position = cell_center - line_edit.size / 2.0
+
 	func get_output_direction(item : Item) -> Vector2i:
 		if item and item.text == filter_text:
-			return direction
-		return get_global_cell(Vector2i.RIGHT) - cell_pos
+			return get_global_cell(Vector2i.RIGHT) - cell_pos
+		return direction
 
 	func update(_delta : float) -> void:
 		if not is_instance_valid(line_edit):
 			return
 		var mouse_cell : Vector2i = tilemap.local_to_map(tilemap.get_local_mouse_position())
 		var is_hovered : bool = (mouse_cell == get_global_cell(line_edit_cell)) or (line_edit.get_viewport().gui_get_hovered_control() == line_edit)
-		line_edit.visible = is_hovered or line_edit.has_focus()
+		var should_expand : bool = is_hovered or line_edit.has_focus()
+		if should_expand != _is_expanded:
+			_apply_box_layout(should_expand)
 
 	func destroy() -> void:
 		if is_instance_valid(line_edit):
@@ -134,7 +176,7 @@ class TunnelEndTileData extends TrackedTileData:
 
 class SourceTileData extends TrackedTileData:
 	const TILE : TileManager.Tile = TileManager.Tile.SOURCE
-	const SPAWN_INTERVAL : float = 1.5
+	const SPAWN_INTERVAL : float = 2
 	var cooldown : float = SPAWN_INTERVAL
 	var spawn_string : String = "a"
 
@@ -145,7 +187,7 @@ class SourceTileData extends TrackedTileData:
 	func update(delta : float) -> void:
 		if spawn_string.is_empty():
 			return
-		cooldown -= delta * item_manager.get_speed_multiplier()
+		cooldown -= delta
 		if cooldown <= 0.0:
 			var spawn_cell : Vector2i = cell_pos + direction
 			if item_manager.can_spawn_item_at(spawn_cell):
@@ -162,12 +204,12 @@ class CombinerTileData extends TrackedTileData:
 	var input_1 : Item
 	var input_2 : Item
 
-	const COMBINE_INTERVAL := 1.5
+	const COMBINE_INTERVAL := 1
 	var cooldown : float = COMBINE_INTERVAL
 
 	func update(delta : float) -> void:
 		if cooldown > 0.0:
-			cooldown -= delta * item_manager.get_speed_multiplier()
+			cooldown -= delta
 		
 		# Gets the inputs for the adder
 		var check_cell_1 : Vector2i = get_global_cell(input_cell_1)
@@ -190,12 +232,12 @@ class NextLetterTileData extends TrackedTileData:
 	var output_cell : Vector2i = Vector2i(1, -1)
 	var input_item : Item
 
-	const PROCESS_INTERVAL : float = 1.0
+	const PROCESS_INTERVAL : float = 0.5
 	var cooldown : float = PROCESS_INTERVAL
 
 	func update(delta : float) -> void:
 		if cooldown > 0.0:
-			cooldown -= delta * item_manager.get_speed_multiplier()
+			cooldown -= delta
 
 		var check_cell : Vector2i = get_global_cell(input_cell)
 		var out_cell : Vector2i = get_global_cell(output_cell)
@@ -234,7 +276,7 @@ class ShiftTileData extends TrackedTileData:
 
 	func update(delta : float) -> void:
 		if cooldown > 0.0:
-			cooldown -= delta * item_manager.get_speed_multiplier()
+			cooldown -= delta
 
 		var check_cell : Vector2i = get_global_cell(input_cell)
 		var out_cell : Vector2i = get_global_cell(output_cell)
@@ -270,14 +312,14 @@ class TrashTileData extends TrackedTileData:
 class GoalTileData extends TrackedTileData:
 	const TILE : TileManager.Tile = TileManager.Tile.GOAL
 	const INPUT_CELLS : Array[Vector2i] = [
-		# Top edge (5 cells)
-		Vector2i(-2, -2), Vector2i(-1, -2), Vector2i(0, -2), Vector2i(1, -2), Vector2i(2, -2),
-		# Bottom edge (5 cells)
-		Vector2i(-2, 2), Vector2i(-1, 2), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2),
-		# Left edge (3 cells)
-		Vector2i(-3, -1), Vector2i(-3, 0), Vector2i(-3, 1),
-		# Right edge (3 cells)
-		Vector2i(3, -1), Vector2i(3, 0), Vector2i(3, 1),
+		# Top edge (7 cells)
+		Vector2i(-3, -3), Vector2i(-2, -3), Vector2i(-1, -3), Vector2i(0, -3), Vector2i(1, -3), Vector2i(2, -3), Vector2i(3, -3),
+		# Bottom edge (7 cells)
+		Vector2i(-3, 3), Vector2i(-2, 3), Vector2i(-1, 3), Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3),
+		# Left edge (5 cells)
+		Vector2i(-4, -2), Vector2i(-4, -1), Vector2i(-4, 0), Vector2i(-4, 1), Vector2i(-4, 2),
+		# Right edge (5 cells)
+		Vector2i(4, -2), Vector2i(4, -1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2),
 	]
 
 	func update(_delta : float) -> void:

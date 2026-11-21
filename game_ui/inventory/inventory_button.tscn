@@ -7,9 +7,12 @@
 [ext_resource type="Resource" path="res://tilemap/selection_manager.tres" id="3_selmgr"]
 
 [node name="Button" type="Button" unique_id=1485457443]
-custom_minimum_size = Vector2(100, 100)
-offset_right = 84.0
-offset_bottom = 54.0
+custom_minimum_size = Vector2(120, 120)
+custom_maximum_size = Vector2(300, 150)
+offset_right = 120.0
+offset_bottom = 100.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
 theme = ExtResource("1_y8c6r")
 text = "Combiner"
 icon = ExtResource("1_6kg2u")

@@ -15,11 +15,10 @@
 [ext_resource type="Texture2D" uid="uid://e3k3pf1yn2hs" path="res://tilemap/ores/e_ore.svg" id="12_vivmo"]
 [ext_resource type="Texture2D" uid="uid://du8dhb35g3i8k" path="res://tilemap/ores/l_ore.svg" id="13_2cqfq"]
 [ext_resource type="Texture2D" uid="uid://bar1324ubpsa8" path="res://tilemap/ores/r_ore.svg" id="14_yaehf"]
-[ext_resource type="Script" uid="uid://cnhjvmsxleuqc" path="res://game_ui/goal_tracker.gd" id="15_gtrack"]
-[ext_resource type="Script" uid="uid://cm86yo5e6emx6" path="res://game_ui/goal_requirement.gd" id="16_greq"]
-[ext_resource type="Resource" uid="uid://cur0d8lwgpkvm" path="res://game_ui/progression_manager.tres" id="17_progmgr"]
-[ext_resource type="FontFile" uid="uid://rew66uybrcqv" path="res://game_ui/fonts/Interstate-Bold Square.ttf" id="18_font"]
+[ext_resource type="Script" uid="uid://cm86yo5e6emx6" path="res://tilemap/goal/goal_requirement.gd" id="16_greq"]
 [ext_resource type="Script" uid="uid://bb2qriangm7vd" path="res://tilemap/particle_player.gd" id="19_pplay"]
+[ext_resource type="Script" uid="uid://cnhjvmsxleuqc" path="res://tilemap/goal/goal_tracker.gd" id="20_gtrack"]
+[ext_resource type="PackedScene" uid="uid://bcaehinyjvh4n" path="res://tilemap/goal/GoalItem.tscn" id="21_gitem"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_074og"]
 texture = ExtResource("11_w48qg")
@@ -48,68 +47,29 @@ sources/1 = SubResource("TileSetAtlasSource_cegan")
 sources/2 = SubResource("TileSetAtlasSource_82xsv")
 sources/3 = SubResource("TileSetAtlasSource_getpj")
 
-[sub_resource type="Resource" id="Resource_goal1"]
+[sub_resource type="Resource" id="Resource_hg0jj"]
 script = ExtResource("16_greq")
 goal_string = "a"
-unlocked_tiles = Array[int]([2, 7])
-
-[sub_resource type="Resource" id="Resource_2cqfq"]
-script = ExtResource("16_greq")
-goal_string = "ab"
-required_amount = 25
-points_per_item = 2
-metadata/_custom_type_script = "uid://cm86yo5e6emx6"
-
-[sub_resource type="Resource" id="Resource_yaehf"]
-script = ExtResource("16_greq")
-goal_string = "cab"
-required_amount = 40
-points_per_item = 4
-metadata/_custom_type_script = "uid://cm86yo5e6emx6"
-
-[sub_resource type="Resource" id="Resource_074og"]
-script = ExtResource("16_greq")
-goal_string = "bale"
 required_amount = 50
-points_per_item = 8
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [sub_resource type="Resource" id="Resource_cegan"]
 script = ExtResource("16_greq")
-goal_string = "Hello World"
-required_amount = 1000
-points_per_item = 25
+goal_string = "ale"
+required_amount = 50
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
-[sub_resource type="LabelSettings" id="LabelSettings_goal"]
-font = ExtResource("18_font")
-font_size = 20
-font_color = Color(0, 0, 0, 1)
-outline_size = 6
+[sub_resource type="Resource" id="Resource_82xsv"]
+script = ExtResource("16_greq")
+goal_string = "ab"
+required_amount = 100
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_goal_bg"]
-bg_color = Color(0.9, 0.9, 0.9, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_goal_fill"]
-bg_color = Color(0.2, 0.72, 0.35, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="Resource" id="Resource_getpj"]
+script = ExtResource("16_greq")
+goal_string = "able"
+required_amount = 200
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [node name="Node2D" type="Node2D" unique_id=1638878555]
 
@@ -123,7 +83,6 @@ tilemap = NodePath("..")
 ore_layer = NodePath("../../OreLayer")
 tile_manager = ExtResource("3_h2yge")
 selection_manager = ExtResource("9_selmgr")
-progression_manager = ExtResource("17_progmgr")
 item_manager = NodePath("../ItemManager")
 particle_player = NodePath("ParticlePlayer")
 
@@ -138,7 +97,6 @@ script = ExtResource("4_lquwl")
 tilemap = NodePath("..")
 ore_layer = NodePath("../../OreLayer")
 tile_manager = ExtResource("3_h2yge")
-progression_manager = ExtResource("17_progmgr")
 item_scene = ExtResource("5_7mycd")
 
 [node name="SelectionBox" type="Node2D" parent="PlacementLayer" unique_id=1987654321 node_paths=PackedStringArray("tilemap")]
@@ -154,7 +112,6 @@ tile_set = ExtResource("1_0xm2m")
 script = ExtResource("7_272bh")
 tile_manager = ExtResource("3_h2yge")
 selection_manager = ExtResource("9_selmgr")
-progression_manager = ExtResource("17_progmgr")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1525215801]
 zoom = Vector2(0.4, 0.4)
@@ -165,38 +122,19 @@ z_index = -1
 tile_map_data = PackedByteArray("AAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAGAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAFAAUAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAUAAAAAAAAAAAAGAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAAHAAgAAAAAAAAAAAAIAAUAAAAAAAAAAAAIAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAEAAYAAAAAAAAAAAAEAAUAAAAAAAAAAAADAAUAAAAAAAAAAAADAAYAAAAAAAAAAAD0//n/AQAAAAAAAADz//r/AQAAAAAAAADz//v/AQAAAAAAAADz//z/AQAAAAAAAAD0//z/AQAAAAAAAAD0//v/AQAAAAAAAAD0//r/AQAAAAAAAADz//n/AQAAAAAAAADz//3/AQAAAAAAAAD0//7/AQAAAAAAAAD0////AQAAAAAAAAD1//7/AQAAAAAAAAD1//3/AQAAAAAAAAD1//z/AQAAAAAAAAD1//v/AQAAAAAAAAD1//r/AQAAAAAAAAD0//3/AQAAAAAAAADz//7/AQAAAAAAAADy//z/AQAAAAAAAADy//v/AQAAAAAAAADy//3/AQAAAAAAAADy//r/AQAAAAAAAAACAPP/AgAAAAAAAAACAPT/AgAAAAAAAAACAPX/AgAAAAAAAAADAPb/AgAAAAAAAAAEAPb/AgAAAAAAAAAEAPX/AgAAAAAAAAAFAPT/AgAAAAAAAAAFAPP/AgAAAAAAAAAEAPP/AgAAAAAAAAADAPP/AgAAAAAAAAAEAPT/AgAAAAAAAAADAPX/AgAAAAAAAAADAPT/AgAAAAAAAAACAPL/AgAAAAAAAAABAPL/AgAAAAAAAAABAPP/AgAAAAAAAAABAPT/AgAAAAAAAAADAPL/AgAAAAAAAAAEAPL/AgAAAAAAAAAEAPH/AgAAAAAAAAADAPH/AgAAAAAAAAACAPH/AgAAAAAAAAD1/woAAwAAAAAAAAD2/woAAwAAAAAAAAD3/woAAwAAAAAAAAD3/wsAAwAAAAAAAAD4/wsAAwAAAAAAAAD4/wwAAwAAAAAAAAD4/w0AAwAAAAAAAAD3/w0AAwAAAAAAAAD2/w0AAwAAAAAAAAD1/w0AAwAAAAAAAAD0/w0AAwAAAAAAAADz/wwAAwAAAAAAAADz/wsAAwAAAAAAAADz/woAAwAAAAAAAAD0/wkAAwAAAAAAAAD1/wkAAwAAAAAAAAD2/wsAAwAAAAAAAAD2/wwAAwAAAAAAAAD1/wwAAwAAAAAAAAD1/wsAAwAAAAAAAAD3/wwAAwAAAAAAAAD0/wsAAwAAAAAAAAD0/woAAwAAAAAAAAD0/wwAAwAAAAAAAAA=")
 tile_set = SubResource("TileSet_ostoq")
 
-[node name="GoalTracker" type="VBoxContainer" parent="." unique_id=1748291034 node_paths=PackedStringArray("item_manager", "goal_label", "progress_bar")]
-z_index = 5
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -78.0
-offset_top = 2.0
-offset_right = 142.0
-offset_bottom = 62.0
-grow_horizontal = 2
+[node name="GridContainer" type="GridContainer" parent="." unique_id=1236878216 node_paths=PackedStringArray("item_manager")]
+offset_left = -122.0
+offset_top = -77.0
+offset_right = 176.0
+offset_bottom = 159.0
 mouse_filter = 2
-script = ExtResource("15_gtrack")
-goals = Array[ExtResource("16_greq")]([SubResource("Resource_goal1"), SubResource("Resource_2cqfq"), SubResource("Resource_yaehf"), SubResource("Resource_074og"), SubResource("Resource_cegan")])
-progression_manager = ExtResource("17_progmgr")
+theme_override_constants/h_separation = 40
+theme_override_constants/v_separation = 4
+columns = 2
+script = ExtResource("20_gtrack")
+goals = Array[ExtResource("16_greq")]([SubResource("Resource_hg0jj"), SubResource("Resource_cegan"), SubResource("Resource_82xsv"), SubResource("Resource_getpj")])
 item_manager = NodePath("../PlacementLayer/ItemManager")
-goal_label = NodePath("GoalLabel")
-progress_bar = NodePath("GoalProgressBar")
-
-[node name="GoalLabel" type="Label" parent="GoalTracker" unique_id=1748291035]
-layout_mode = 2
-text = "Goal"
-label_settings = SubResource("LabelSettings_goal")
-horizontal_alignment = 1
-
-[node name="GoalProgressBar" type="ProgressBar" parent="GoalTracker" unique_id=1748291036]
-custom_minimum_size = Vector2(220, 24)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_goal_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_goal_fill")
-step = 1.0
-show_percentage = false
+goal_item_scene = ExtResource("21_gitem")
 
 [connection signal="tile_placed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_placed"]
 [connection signal="tile_removed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_removed"]

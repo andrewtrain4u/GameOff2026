@@ -28,6 +28,7 @@ enum Tile {
 	SPLITTER,
 	GOAL,
 	SHIFT,
+	CONVEYOR_CORNER,
 }
 
 enum Ore {
@@ -67,6 +68,15 @@ const flipped_direction_transforms := {
 
 func get_direction_vector(dir : Direction = direction) -> Vector2i:
 	return direction_vectors[dir]
+
+func get_direction_from_vector(vec : Vector2i) -> Direction:
+	var dir : Variant = direction_vectors.find_key(vec)
+	if dir != null:
+		return dir as Direction
+	return Direction.UP
+
+func is_conveyor_tile(tile : Tile) -> bool:
+	return tile == Tile.CONVEYOR or tile == Tile.CONVEYOR_CORNER
 
 func get_direction_transform(dir : Direction = direction, flipped : bool = is_flipped) -> int:
 	if flipped:
