@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ubgb7htiu6va"
-path="res://.godot/imported/filter_textbox.svg-3bdabaf95ce301ea6d5fdd034e220770.ctex"
+uid="uid://d0w83mdpwtn4t"
+path="res://.godot/imported/goal_menu_button_hover.svg-9fe9946fbc0c3d7ddb27d3a40d45a9de.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tilemap/tiles/art/filter_textbox.svg"
-dest_files=["res://.godot/imported/filter_textbox.svg-3bdabaf95ce301ea6d5fdd034e220770.ctex"]
+source_file="res://tilemap/goal/goal_menu_button_hover.svg"
+dest_files=["res://.godot/imported/goal_menu_button_hover.svg-9fe9946fbc0c3d7ddb27d3a40d45a9de.ctex"]
 
 [params]
 

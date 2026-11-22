@@ -15,12 +15,19 @@ run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+SettingsManagerAutoload="*res://save_system/settings_manager.gd"
+SaveManagerAutoload="*res://save_system/save_manager.gd"
+Music="*uid://wwxcb71kpd45"
+
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+mouse_cursor/custom_image="uid://kp18jssqa55r"
 
 [editor_plugins]
 

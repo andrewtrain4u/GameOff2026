@@ -3,6 +3,9 @@ extends Node2D
 signal tile_placed(tile : TileManager.Tile, cell_coords : Vector2i, direction : Vector2i, is_flipped : bool, filter_text : String)
 signal tile_removed(tile : TileManager.Tile, cell_coords : Vector2i)
 
+const SaveManagerScript := preload("res://save_system/save_manager.gd")
+const SerializationUtilsScript := preload("res://save_system/serialization_utils.gd")
+
 @export var tilemap : TileMapLayer
 @export var ore_layer : TileMapLayer
 @export var tile_manager : TileManager
@@ -42,8 +45,16 @@ func _ready() -> void:
 	assert(selection_manager, "Selection Manager not found! Check the export")
 	assert(item_manager, "Item Manager not found! Check the export")
 	
-	
 	tile_manager.active_tile = TileManager.Tile.AIR
+
+	var save_mgr : Node = SaveManagerScript.get_instance()
+	save_mgr.call("register_simulation_node", self)
+	save_mgr.call("register_saveable", "world", self, 20)
+
+func _exit_tree() -> void:
+	var save_mgr : Node = SaveManagerScript.get_instance()
+	save_mgr.call("unregister_simulation_node", self)
+	save_mgr.call("unregister_saveable", "world", self)
 
 func _process(delta: float) -> void:
 	_update_pending_placements(delta)
@@ -230,6 +241,11 @@ func queue_tile_placement(tile : TileManager.Tile, cell_coords : Vector2i, dir :
 	var pending := PendingPlacement.new(tile, cell_coords, dir, flipped, filter_text, placement_delay, tile_rect)
 	pending_placements.append(pending)
 
+func flush_pending_placements() -> void:
+	while not pending_placements.is_empty():
+		var pending : PendingPlacement = pending_placements.pop_front()
+		_finalize_tile_placement(pending.tile, pending.cell_coords, pending.direction, pending.is_flipped, pending.filter_text)
+
 func _update_pending_placements(delta : float) -> void:
 	for i : int in range(pending_placements.size() - 1, -1, -1):
 		var pending : PendingPlacement = pending_placements[i]
@@ -395,3 +411,89 @@ func get_large_tile_origin(cell_coords : Vector2i) -> Variant:
 				return check_coords
 				
 	return null
+
+func clear_placed_tiles() -> void:
+	pending_placements.clear()
+	has_last_drag_conveyor = false
+	if selection_manager != null:
+		selection_manager.cancel()
+
+	for cell_coords : Vector2i in tilemap.get_used_cells():
+		var tile : TileManager.Tile = tilemap.get_cell_source_id(cell_coords) as TileManager.Tile
+		if tile == TileManager.Tile.GOAL or tile == TileManager.Tile.AIR or tile == -1:
+			continue
+		tilemap.erase_cell(cell_coords)
+		tile_removed.emit(tile, cell_coords)
+
+func reset_save_state() -> void:
+	clear_placed_tiles()
+
+func save_data() -> Dictionary:
+	flush_pending_placements()
+	var serialized_tiles : Array[Dictionary] = []
+	for cell_coords : Vector2i in tilemap.get_used_cells():
+		var tile : TileManager.Tile = tilemap.get_cell_source_id(cell_coords) as TileManager.Tile
+		if tile == TileManager.Tile.AIR or tile == TileManager.Tile.GOAL or tile == -1:
+			continue
+		var alt_tile : int = tilemap.get_cell_alternative_tile(cell_coords)
+		var dir : TileManager.Direction = tile_manager.get_direction_from_transform(alt_tile)
+		var flipped : bool = tile_manager.is_transform_flipped(alt_tile)
+		var entry : Dictionary = {
+			"type": SerializationUtilsScript.tile_to_string(tile),
+			"cell": SerializationUtilsScript.vec2i_to_array(cell_coords),
+			"dir": SerializationUtilsScript.direction_to_string(dir),
+			"flipped": flipped,
+		}
+		var extra_state : Dictionary = item_manager.get_tile_state_at(cell_coords)
+		if not extra_state.is_empty():
+			entry["state"] = extra_state
+		serialized_tiles.append(entry)
+
+	return {
+		"tiles": serialized_tiles,
+	}
+
+func load_data(data : Dictionary) -> void:
+	clear_placed_tiles()
+	var saved_tiles : Variant = data.get("tiles", [])
+	if not (saved_tiles is Array):
+		return
+
+	var conveyor_cells : Array[Vector2i] = []
+	var pending_states : Array[Dictionary] = []
+
+	# Pass 1: Place all cells onto the TileMapLayer and create TrackedTileData
+	for raw_entry : Variant in saved_tiles:
+		if not (raw_entry is Dictionary):
+			continue
+		var entry : Dictionary = raw_entry as Dictionary
+		var tile : TileManager.Tile = SerializationUtilsScript.string_to_tile(entry.get("type"))
+		if tile == TileManager.Tile.AIR or tile == TileManager.Tile.GOAL:
+			continue
+		var cell_coords : Vector2i = SerializationUtilsScript.array_to_vec2i(entry.get("cell"))
+		var dir : TileManager.Direction = SerializationUtilsScript.string_to_direction(entry.get("dir"))
+		var flipped : bool = bool(entry.get("flipped", false))
+
+		var alt_tile : int = tile_manager.get_direction_transform(dir, flipped)
+		tilemap.set_cell(cell_coords, tile, Vector2i.ZERO, alt_tile)
+		tile_placed.emit(tile, cell_coords, tile_manager.get_direction_vector(dir), flipped, "")
+
+		if tile_manager.is_conveyor_tile(tile):
+			conveyor_cells.append(cell_coords)
+
+		var state_var : Variant = entry.get("state", {})
+		if state_var is Dictionary and not (state_var as Dictionary).is_empty():
+			pending_states.append({
+				"cell": cell_coords,
+				"state": state_var,
+			})
+
+	# Pass 2: Update conveyor corner autotiling now that all neighbor conveyors are in place
+	for conv_cell : Vector2i in conveyor_cells:
+		_update_conveyor_autotile(conv_cell)
+
+	# Pass 3: Apply per-tile state (filter text, splitter toggle, cooldowns)
+	for state_item : Dictionary in pending_states:
+		var cell : Vector2i = state_item["cell"]
+		var state_dict : Dictionary = state_item["state"]
+		item_manager.set_tile_state_at(cell, state_dict)

@@ -110,6 +110,7 @@ TabContainer/colors/font_hovered_color = Color(0, 0, 0, 1)
 TabContainer/colors/font_selected_color = Color(0, 0, 0, 1)
 TabContainer/colors/font_unselected_color = Color(0, 0, 0, 1)
 TabContainer/constants/tab_separation = 12
+TabContainer/font_sizes/font_size = 30
 TabContainer/fonts/font = ExtResource("1_a8u2p")
 TabContainer/styles/panel = SubResource("StyleBoxTexture_56f60")
 TabContainer/styles/tab_disabled = SubResource("StyleBoxTexture_j13pd")

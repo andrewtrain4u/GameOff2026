@@ -44,6 +44,12 @@ func update(_delta : float) -> void:
 func destroy() -> void:
 	pass
 
+func serialize() -> Dictionary:
+	return {}
+
+func deserialize(state : Dictionary) -> void:
+	pass
+
 class ConveyorTileData extends TrackedTileData:
 	const TILE : TileManager.Tile = TileManager.Tile.CONVEYOR
 
@@ -60,10 +66,11 @@ class ConveyorCornerTileData extends TrackedTileData:
 
 class FilterTileData extends TrackedTileData:
 	const TILE : TileManager.Tile = TileManager.Tile.FILTER
-	const COMPACT_SIZE := Vector2(30.0, 20.0)
+	const COMPACT_SIZE := Vector2(10.0, 40.0)
 	const EXPANDED_MIN_SIZE := Vector2(64.0, 48.0)
+	const COMPACT_FONT_SIZE : int = 12
+	const EXPANDED_FONT_SIZE : int = 18
 	const FILTER_THEME : Theme = preload("res://tilemap/tiles/filter/filter_theme.tres")
-	
 
 	var filter_text : String = ""
 	var line_edit : LineEdit
@@ -109,27 +116,31 @@ class FilterTileData extends TrackedTileData:
 		var cell_center : Vector2 = tilemap.map_to_local(get_global_cell(line_edit_cell))
 		if expanded:
 			line_edit.placeholder_text = "Filter"
+			line_edit.add_theme_font_size_override("font_size", EXPANDED_FONT_SIZE)
 			line_edit.expand_to_text_length = true
 			line_edit.custom_minimum_size = EXPANDED_MIN_SIZE
 			line_edit.z_index = 20
 			line_edit.reset_size()
+			var font : Font = line_edit.get_theme_font("font")
 			var display_str : String = filter_text if not filter_text.is_empty() else line_edit.placeholder_text
 			var text_width : float = EXPANDED_MIN_SIZE.x
+			if font != null:
+				text_width = font.get_string_size(display_str, HORIZONTAL_ALIGNMENT_CENTER, -1, EXPANDED_FONT_SIZE).x + 24.0
 			var target_width : float = maxf(EXPANDED_MIN_SIZE.x, maxf(line_edit.size.x, text_width))
 			line_edit.size = Vector2(target_width, EXPANDED_MIN_SIZE.y)
 		else:
 			line_edit.placeholder_text = "..."
+			line_edit.add_theme_font_size_override("font_size", COMPACT_FONT_SIZE)
 			line_edit.expand_to_text_length = false
 			line_edit.custom_minimum_size = Vector2.ZERO
 			line_edit.z_index = 10
 			line_edit.size = COMPACT_SIZE
-		
 		line_edit.position = cell_center - line_edit.size / 2.0
 
 	func get_output_direction(item : Item) -> Vector2i:
 		if item and item.text == filter_text:
-			return get_global_cell(Vector2i.RIGHT) - cell_pos
-		return direction
+			return direction
+		return get_global_cell(Vector2i.RIGHT) - cell_pos
 
 	func update(_delta : float) -> void:
 		if not is_instance_valid(line_edit):
@@ -143,6 +154,14 @@ class FilterTileData extends TrackedTileData:
 	func destroy() -> void:
 		if is_instance_valid(line_edit):
 			line_edit.queue_free()
+	
+	func serialize() -> Dictionary:
+		return {
+			"filter_text" : filter_text
+		}
+	
+	func deserialize(state : Dictionary) -> void:
+		filter_text = state["filter_text"]
 
 class SplitterTileData extends TrackedTileData:
 	const TILE : TileManager.Tile = TileManager.Tile.SPLITTER
@@ -204,7 +223,7 @@ class CombinerTileData extends TrackedTileData:
 	var input_1 : Item
 	var input_2 : Item
 
-	const COMBINE_INTERVAL := 1
+	const COMBINE_INTERVAL := 1.5
 	var cooldown : float = COMBINE_INTERVAL
 
 	func update(delta : float) -> void:
@@ -232,7 +251,7 @@ class NextLetterTileData extends TrackedTileData:
 	var output_cell : Vector2i = Vector2i(1, -1)
 	var input_item : Item
 
-	const PROCESS_INTERVAL : float = 0.5
+	const PROCESS_INTERVAL : float = 1.0
 	var cooldown : float = PROCESS_INTERVAL
 
 	func update(delta : float) -> void:
@@ -299,6 +318,30 @@ class ShiftTileData extends TrackedTileData:
 	func _capitalize_first_letter(text : String) -> String:
 		return text.substr(0, 1).to_upper() + text.substr(1)
 
+class SpaceTileData extends TrackedTileData:
+	const TILE : TileManager.Tile = TileManager.Tile.SPACE
+	var input_cell : Vector2i = Vector2i(0, 2)
+	var output_cell : Vector2i = Vector2i(0, -2)
+	var input_item : Item
+
+	const PROCESS_INTERVAL : float = 1.0
+	var cooldown : float = PROCESS_INTERVAL
+
+	func update(delta : float) -> void:
+		if cooldown > 0.0:
+			cooldown -= delta
+
+		var check_cell : Vector2i = get_global_cell(input_cell)
+		var out_cell : Vector2i = get_global_cell(output_cell)
+
+		input_item = item_manager.occupied_cells.get(check_cell)
+
+		if cooldown <= 0.0 and input_item and item_manager.can_spawn_item_at(out_cell):
+			cooldown = PROCESS_INTERVAL
+			var new_text : String = input_item.text + " "
+			item_manager.remove_item(input_item)
+			item_manager.create_new_item(out_cell, new_text)
+
 class TrashTileData extends TrackedTileData:
 	const TILE : TileManager.Tile = TileManager.Tile.TRASH
 	const input_cells : Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
@@ -317,9 +360,9 @@ class GoalTileData extends TrackedTileData:
 		# Bottom edge (7 cells)
 		Vector2i(-3, 3), Vector2i(-2, 3), Vector2i(-1, 3), Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3),
 		# Left edge (5 cells)
-		Vector2i(-4, -2), Vector2i(-4, -1), Vector2i(-4, 0), Vector2i(-4, 1), Vector2i(-4, 2),
+		Vector2i(-4, 2), Vector2i(-4, 1), Vector2i(-4, 0), Vector2i(-4, 1), Vector2i(-4, 2),
 		# Right edge (5 cells)
-		Vector2i(4, -2), Vector2i(4, -1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2),
+		Vector2i(4, 2), Vector2i(4, 1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2),
 	]
 
 	func update(_delta : float) -> void:

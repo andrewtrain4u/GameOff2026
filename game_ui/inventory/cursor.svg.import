@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bb5r1xvbv7atw"
-path="res://.godot/imported/filter.svg-0c29b32e831f1198073238b03123b508.ctex"
+uid="uid://kp18jssqa55r"
+path="res://.godot/imported/cursor.svg-aca4d5dbc11624c6220edcb854af8f73.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tilemap/tiles/art/filter.svg"
-dest_files=["res://.godot/imported/filter.svg-0c29b32e831f1198073238b03123b508.ctex"]
+source_file="res://game_ui/inventory/cursor.svg"
+dest_files=["res://.godot/imported/cursor.svg-aca4d5dbc11624c6220edcb854af8f73.ctex"]
 
 [params]
 

@@ -18,7 +18,11 @@
 [ext_resource type="Script" uid="uid://cm86yo5e6emx6" path="res://tilemap/goal/goal_requirement.gd" id="16_greq"]
 [ext_resource type="Script" uid="uid://bb2qriangm7vd" path="res://tilemap/particle_player.gd" id="19_pplay"]
 [ext_resource type="Script" uid="uid://cnhjvmsxleuqc" path="res://tilemap/goal/goal_tracker.gd" id="20_gtrack"]
+[ext_resource type="Texture2D" uid="uid://d22y17wcr5xm1" path="res://tilemap/goal/goal_menu_button.svg" id="20_ryguw"]
+[ext_resource type="Texture2D" uid="uid://d0w83mdpwtn4t" path="res://tilemap/goal/goal_menu_button_hover.svg" id="21_1u8w0"]
+[ext_resource type="Texture2D" uid="uid://dwk04dsi70vyj" path="res://tilemap/goal/goal_menu_button_mirror.svg" id="21_d13ii"]
 [ext_resource type="PackedScene" uid="uid://bcaehinyjvh4n" path="res://tilemap/goal/GoalItem.tscn" id="21_gitem"]
+[ext_resource type="Texture2D" uid="uid://cjt6j0kr08ll6" path="res://tilemap/goal/goal_menu_button_hover_mirror.svg" id="22_1u8w0"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_074og"]
 texture = ExtResource("11_w48qg")
@@ -71,6 +75,42 @@ goal_string = "able"
 required_amount = 200
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ostoq"]
+texture = ExtResource("20_ryguw")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0odxb"]
+texture = ExtResource("21_1u8w0")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hg0jj"]
+texture = ExtResource("21_1u8w0")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lswn8"]
+texture = ExtResource("20_ryguw")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_kq58d"]
+texture = ExtResource("21_1u8w0")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ajtct"]
+texture = ExtResource("21_d13ii")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_lswn8"]
+load_path = "res://.godot/imported/goal_menu_button_hover_mirror.svg-599b05bcb1ab085930c8a7a632f05ee5.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_a6jrf"]
+texture = SubResource("CompressedTexture2D_lswn8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xuqvo"]
+texture = ExtResource("22_1u8w0")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qsp4k"]
+texture = ExtResource("21_d13ii")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_kq58d"]
+load_path = "res://.godot/imported/goal_menu_button_hover_mirror.svg-599b05bcb1ab085930c8a7a632f05ee5.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_seu75"]
+texture = SubResource("CompressedTexture2D_kq58d")
+
 [node name="Node2D" type="Node2D" unique_id=1638878555]
 
 [node name="PlacementLayer" type="TileMapLayer" parent="." unique_id=1233689417]
@@ -122,7 +162,15 @@ z_index = -1
 tile_map_data = PackedByteArray("AAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAGAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAFAAUAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAUAAAAAAAAAAAAGAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAAHAAgAAAAAAAAAAAAIAAUAAAAAAAAAAAAIAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAEAAYAAAAAAAAAAAAEAAUAAAAAAAAAAAADAAUAAAAAAAAAAAADAAYAAAAAAAAAAAD0//n/AQAAAAAAAADz//r/AQAAAAAAAADz//v/AQAAAAAAAADz//z/AQAAAAAAAAD0//z/AQAAAAAAAAD0//v/AQAAAAAAAAD0//r/AQAAAAAAAADz//n/AQAAAAAAAADz//3/AQAAAAAAAAD0//7/AQAAAAAAAAD0////AQAAAAAAAAD1//7/AQAAAAAAAAD1//3/AQAAAAAAAAD1//z/AQAAAAAAAAD1//v/AQAAAAAAAAD1//r/AQAAAAAAAAD0//3/AQAAAAAAAADz//7/AQAAAAAAAADy//z/AQAAAAAAAADy//v/AQAAAAAAAADy//3/AQAAAAAAAADy//r/AQAAAAAAAAACAPP/AgAAAAAAAAACAPT/AgAAAAAAAAACAPX/AgAAAAAAAAADAPb/AgAAAAAAAAAEAPb/AgAAAAAAAAAEAPX/AgAAAAAAAAAFAPT/AgAAAAAAAAAFAPP/AgAAAAAAAAAEAPP/AgAAAAAAAAADAPP/AgAAAAAAAAAEAPT/AgAAAAAAAAADAPX/AgAAAAAAAAADAPT/AgAAAAAAAAACAPL/AgAAAAAAAAABAPL/AgAAAAAAAAABAPP/AgAAAAAAAAABAPT/AgAAAAAAAAADAPL/AgAAAAAAAAAEAPL/AgAAAAAAAAAEAPH/AgAAAAAAAAADAPH/AgAAAAAAAAACAPH/AgAAAAAAAAD1/woAAwAAAAAAAAD2/woAAwAAAAAAAAD3/woAAwAAAAAAAAD3/wsAAwAAAAAAAAD4/wsAAwAAAAAAAAD4/wwAAwAAAAAAAAD4/w0AAwAAAAAAAAD3/w0AAwAAAAAAAAD2/w0AAwAAAAAAAAD1/w0AAwAAAAAAAAD0/w0AAwAAAAAAAADz/wwAAwAAAAAAAADz/wsAAwAAAAAAAADz/woAAwAAAAAAAAD0/wkAAwAAAAAAAAD1/wkAAwAAAAAAAAD2/wsAAwAAAAAAAAD2/wwAAwAAAAAAAAD1/wwAAwAAAAAAAAD1/wsAAwAAAAAAAAD3/wwAAwAAAAAAAAD0/wsAAwAAAAAAAAD0/woAAwAAAAAAAAD0/wwAAwAAAAAAAAA=")
 tile_set = SubResource("TileSet_ostoq")
 
-[node name="GridContainer" type="GridContainer" parent="." unique_id=1236878216 node_paths=PackedStringArray("item_manager")]
+[node name="Control" type="Control" parent="." unique_id=14999175]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="GridContainer" type="GridContainer" parent="Control" unique_id=1236878216 node_paths=PackedStringArray("item_manager", "left_button", "right_button")]
+layout_mode = 0
 offset_left = -122.0
 offset_top = -77.0
 offset_right = 176.0
@@ -133,8 +181,34 @@ theme_override_constants/v_separation = 4
 columns = 2
 script = ExtResource("20_gtrack")
 goals = Array[ExtResource("16_greq")]([SubResource("Resource_hg0jj"), SubResource("Resource_cegan"), SubResource("Resource_82xsv"), SubResource("Resource_getpj")])
-item_manager = NodePath("../PlacementLayer/ItemManager")
+item_manager = NodePath("../../PlacementLayer/ItemManager")
 goal_item_scene = ExtResource("21_gitem")
+left_button = NodePath("../LeftButton")
+right_button = NodePath("../RightButton")
+
+[node name="RightButton" type="Button" parent="Control" unique_id=288687806]
+layout_mode = 0
+offset_left = 59.0
+offset_top = 129.0
+offset_right = 87.0
+offset_bottom = 171.0
+theme_override_styles/normal = SubResource("StyleBoxTexture_ostoq")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_0odxb")
+theme_override_styles/hover = SubResource("StyleBoxTexture_hg0jj")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_lswn8")
+theme_override_styles/focus = SubResource("StyleBoxTexture_kq58d")
+
+[node name="LeftButton" type="Button" parent="Control" unique_id=236722572]
+layout_mode = 0
+offset_left = -53.0
+offset_top = 130.0
+offset_right = -25.0
+offset_bottom = 172.0
+theme_override_styles/normal = SubResource("StyleBoxTexture_ajtct")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_a6jrf")
+theme_override_styles/hover = SubResource("StyleBoxTexture_xuqvo")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_qsp4k")
+theme_override_styles/focus = SubResource("StyleBoxTexture_seu75")
 
 [connection signal="tile_placed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_placed"]
 [connection signal="tile_removed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_removed"]

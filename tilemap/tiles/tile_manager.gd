@@ -29,6 +29,7 @@ enum Tile {
 	GOAL,
 	SHIFT,
 	CONVEYOR_CORNER,
+	SPACE,
 }
 
 enum Ore {

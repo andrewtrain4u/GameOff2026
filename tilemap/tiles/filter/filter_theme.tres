@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://cj5ds7w0gw327"]
 
-[ext_resource type="Texture2D" uid="uid://dpxv1hmulou4h" path="res://tilemap/tiles/filter/filter_textbox.svg" id="1_npk61"]
+[ext_resource type="Texture2D" uid="uid://dpxv1hmulou4h" path="res://game_ui/inventory/filter_textbox.svg" id="1_npk61"]
 [ext_resource type="FontFile" uid="uid://cxg4hocu12yb7" path="res://game_ui/fonts/mister-licky-chops/misterlickychops.ttf" id="2_c0wfl"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_t8bq8"]
@@ -19,17 +19,17 @@ texture_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_npk61"]
 texture = ExtResource("1_npk61")
-texture_margin_left = 12.0
-texture_margin_top = 12.0
-texture_margin_right = 12.0
-texture_margin_bottom = 12.0
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_c0wfl"]
 texture = ExtResource("1_npk61")
-texture_margin_left = 12.0
-texture_margin_top = 12.0
-texture_margin_right = 12.0
-texture_margin_bottom = 12.0
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_y24bb"]
 texture = ExtResource("1_npk61")

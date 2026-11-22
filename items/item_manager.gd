@@ -4,6 +4,9 @@ class_name ItemManager
 signal goal_item_matched
 signal goal_item_submitted(item_text : String)
 
+const SaveManagerScript := preload("res://save_system/save_manager.gd")
+const SerializationUtilsScript := preload("res://save_system/serialization_utils.gd")
+
 @export var tilemap : TileMapLayer
 @export var ore_layer : TileMapLayer
 @export var tile_manager : TileManager
@@ -16,6 +19,7 @@ var unused_items : Array[Item] = []
 var occupied_cells : Dictionary[Vector2i, Item] = {}
 var tracked_tiles : Dictionary[Vector2i, TrackedTileData] = {}
 var current_goal_word : String = ""
+var tunnel_range_bonus : int = 0
 
 func _ready() -> void:
 	assert(tilemap, "TileMap node not found! Check the export")
@@ -30,6 +34,15 @@ func _ready() -> void:
 			var dir : TileManager.Direction = tile_manager.get_direction_from_transform(alt_tile)
 			var flipped : bool = tile_manager.is_transform_flipped(alt_tile)
 			_on_tile_editor_tile_placed(tile, cell_coords, tile_manager.get_direction_vector(dir), flipped)
+
+	var save_mgr : Node = SaveManagerScript.get_instance()
+	save_mgr.call("register_simulation_node", self)
+	save_mgr.call("register_saveable", "items", self, 30)
+
+func _exit_tree() -> void:
+	var save_mgr : Node = SaveManagerScript.get_instance()
+	save_mgr.call("unregister_simulation_node", self)
+	save_mgr.call("unregister_saveable", "items", self)
 
 func _process(delta: float) -> void:
 	for tile_data : TrackedTileData in tracked_tiles.values():
@@ -51,7 +64,9 @@ func _update_item_movement(item : Item, delta : float) -> void:
 			return
 		
 		if occupied_cells.has(next_cell):
-			return
+			var next_item : Item = occupied_cells[next_cell]
+			if not next_item.is_moving or not next_tile_data.direction == current_tile_data.direction:
+				return
 			
 		item.target_cell = next_cell
 		item.is_moving = true
@@ -73,18 +88,20 @@ func can_spawn_item_at(cell_pos : Vector2i) -> bool:
 	var tile_data : TrackedTileData = tracked_tiles.get(cell_pos)
 	return tile_data != null and tile_data.is_conveyor
 
+func _acquire_item_instance() -> Item:
+	if not unused_items.is_empty():
+		var pooled_item : Item = unused_items.pop_back()
+		pooled_item.visible = true
+		return pooled_item
+	var inst : Item = item_scene.instantiate() as Item
+	add_child(inst)
+	return inst
+
 func create_new_item(cell_pos : Vector2i, initial_string : String) -> Item:
 	if not can_spawn_item_at(cell_pos):
 		return null
 	
-	var new_item : Item
-	if not unused_items.is_empty():
-		new_item = unused_items.pop_back()
-		new_item.visible = true
-	else:
-		new_item = item_scene.instantiate() as Item
-		add_child(new_item)
-	
+	var new_item : Item = _acquire_item_instance()
 	new_item.text = initial_string
 	new_item.cell_pos = cell_pos
 	new_item.target_cell = cell_pos
@@ -113,11 +130,30 @@ func remove_item(item : Item) -> void:
 	else:
 		item.queue_free()
 
+func clear_all_items() -> void:
+	for i : int in range(active_items.size() - 1, -1, -1):
+		remove_item(active_items[i])
+	occupied_cells.clear()
+
+func get_tunnel_range_bonus() -> int:
+	return tunnel_range_bonus
+
 func get_filter_text_at(cell_coords : Vector2i) -> String:
 	var tile_data : TrackedTileData = tracked_tiles.get(cell_coords)
 	if tile_data is TrackedTileData.FilterTileData:
 		return (tile_data as TrackedTileData.FilterTileData).filter_text
 	return ""
+
+func get_tile_state_at(cell_coords : Vector2i) -> Dictionary:
+	var tile_data : TrackedTileData = tracked_tiles.get(cell_coords)
+	if tile_data != null:
+		return tile_data.serialize()
+	return {}
+
+func set_tile_state_at(cell_coords : Vector2i, state : Dictionary) -> void:
+	var tile_data : TrackedTileData = tracked_tiles.get(cell_coords)
+	if tile_data != null and not state.is_empty():
+		tile_data.deserialize(state)
 
 func get_ore_letter_at(cell_coords : Vector2i) -> String:
 	if not ore_layer:
@@ -132,6 +168,77 @@ func submit_goal_item(item_text : String) -> void:
 	goal_item_submitted.emit(item_text)
 	if not current_goal_word.is_empty() and item_text == current_goal_word:
 		goal_item_matched.emit()
+
+func reset_save_state() -> void:
+	clear_all_items()
+
+func save_data() -> Dictionary:
+	var serialized_items : Array[Dictionary] = []
+	for item : Item in active_items:
+		var progress : float = 0.0
+		if item.is_moving and item.cell_pos != item.target_cell:
+			var start_pos : Vector2 = tilemap.map_to_local(item.cell_pos)
+			var end_pos : Vector2 = tilemap.map_to_local(item.target_cell)
+			var total_dist : float = start_pos.distance_to(end_pos)
+			if total_dist > 0.001:
+				progress = clampf(start_pos.distance_to(item.position) / total_dist, 0.0, 1.0)
+		serialized_items.append({
+			"text": item.text,
+			"cell": SerializationUtilsScript.vec2i_to_array(item.cell_pos),
+			"target": SerializationUtilsScript.vec2i_to_array(item.target_cell),
+			"moving": item.is_moving,
+			"progress": snappedf(progress, 0.001),
+		})
+	return {
+		"items": serialized_items,
+	}
+
+func load_data(data : Dictionary) -> void:
+	clear_all_items()
+	var saved_items : Variant = data.get("items", [])
+	if not (saved_items is Array):
+		return
+
+	for entry : Variant in saved_items:
+		if not (entry is Dictionary):
+			continue
+		var item_dict : Dictionary = entry as Dictionary
+		var cell_pos : Vector2i = SerializationUtilsScript.array_to_vec2i(item_dict.get("cell"))
+		var target_cell : Vector2i = SerializationUtilsScript.array_to_vec2i(item_dict.get("target"), cell_pos)
+		var is_moving : bool = bool(item_dict.get("moving", false)) and (cell_pos != target_cell)
+		var progress : float = clampf(float(item_dict.get("progress", 0.0)), 0.0, 1.0)
+		var text_str : String = String(item_dict.get("text", ""))
+
+		# Verify cell still has a valid conveyor before restoring item
+		var current_tile : TrackedTileData = tracked_tiles.get(cell_pos)
+		if current_tile == null or not current_tile.is_conveyor:
+			continue
+		if occupied_cells.has(cell_pos):
+			continue
+
+		if is_moving:
+			var next_tile : TrackedTileData = tracked_tiles.get(target_cell)
+			if next_tile == null or not next_tile.is_conveyor or occupied_cells.has(target_cell):
+				is_moving = false
+				target_cell = cell_pos
+				progress = 0.0
+
+		var restored_item : Item = _acquire_item_instance()
+		restored_item.text = text_str
+		restored_item.cell_pos = cell_pos
+		restored_item.target_cell = target_cell
+		restored_item.is_moving = is_moving
+
+		var start_pos : Vector2 = tilemap.map_to_local(cell_pos)
+		if is_moving:
+			var end_pos : Vector2 = tilemap.map_to_local(target_cell)
+			restored_item.position = start_pos.lerp(end_pos, progress)
+			occupied_cells[target_cell] = restored_item
+		else:
+			restored_item.position = start_pos
+
+		active_items.append(restored_item)
+		occupied_cells[cell_pos] = restored_item
 
 func _handle_conveyor_removed(cell_coords : Vector2i) -> void:
 	var item : Item = occupied_cells.get(cell_coords)
