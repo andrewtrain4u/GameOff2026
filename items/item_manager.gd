@@ -6,6 +6,7 @@ signal goal_item_submitted(item_text : String)
 
 const SaveManagerScript := preload("res://save_system/save_manager.gd")
 const SerializationUtilsScript := preload("res://save_system/serialization_utils.gd")
+const TILES_DIR : String = "res://tilemap/tiles"
 
 @export var tilemap : TileMapLayer
 @export var ore_layer : TileMapLayer
@@ -21,11 +22,15 @@ var tracked_tiles : Dictionary[Vector2i, TrackedTileData] = {}
 var current_goal_word : String = ""
 var tunnel_range_bonus : int = 0
 
+var _tile_data_classes : Dictionary[TileManager.Tile, GDScript] = {}
+
 func _ready() -> void:
 	assert(tilemap, "TileMap node not found! Check the export")
 	assert(ore_layer, "OreLayer node not found! Check the export")
 	assert(tile_manager, "Tile Manager not found! Check the export")
 	assert(item_scene, "Item scene not found! Check the export")
+	
+	_register_tile_data_classes()
 	
 	for cell_coords : Vector2i in tilemap.get_used_cells():
 		var tile : TileManager.Tile = tilemap.get_cell_source_id(cell_coords) as TileManager.Tile
@@ -64,9 +69,7 @@ func _update_item_movement(item : Item, delta : float) -> void:
 			return
 		
 		if occupied_cells.has(next_cell):
-			var next_item : Item = occupied_cells[next_cell]
-			if not next_item.is_moving or not next_tile_data.direction == current_tile_data.direction:
-				return
+			return
 			
 		item.target_cell = next_cell
 		item.is_moving = true
@@ -140,8 +143,8 @@ func get_tunnel_range_bonus() -> int:
 
 func get_filter_text_at(cell_coords : Vector2i) -> String:
 	var tile_data : TrackedTileData = tracked_tiles.get(cell_coords)
-	if tile_data is TrackedTileData.FilterTileData:
-		return (tile_data as TrackedTileData.FilterTileData).filter_text
+	if tile_data is FilterTileData:
+		return (tile_data as FilterTileData).filter_text
 	return ""
 
 func get_tile_state_at(cell_coords : Vector2i) -> Dictionary:
@@ -254,11 +257,68 @@ func _handle_conveyor_removed(cell_coords : Vector2i) -> void:
 		item.target_cell = item.cell_pos
 		item.is_moving = false
 
+func _register_tile_data_classes() -> void:
+	_tile_data_classes.clear()
+
+	var global_classes : Array[Dictionary] = ProjectSettings.get_global_class_list()
+	var base_map : Dictionary[StringName, StringName] = {}
+	for entry : Dictionary in global_classes:
+		var cls_name : StringName = StringName(entry.get("class", &""))
+		var base_name : StringName = StringName(entry.get("base", &""))
+		if not cls_name.is_empty():
+			base_map[cls_name] = base_name
+
+	for entry : Dictionary in global_classes:
+		var cls_name : StringName = StringName(entry.get("class", &""))
+		if _inherits_from_tracked_tile_data(cls_name, base_map):
+			var path : String = String(entry.get("path", ""))
+			if not path.is_empty():
+				_try_register_tile_script(path)
+
+	_scan_tile_scripts_recursive(TILES_DIR)
+
+func _inherits_from_tracked_tile_data(cls_name : StringName, base_map : Dictionary[StringName, StringName]) -> bool:
+	var cur : StringName = base_map.get(cls_name, &"")
+	while not cur.is_empty():
+		if cur == &"TrackedTileData":
+			return true
+		cur = base_map.get(cur, &"")
+	return false
+
+func _scan_tile_scripts_recursive(dir_path : String) -> void:
+	for entry : String in ResourceLoader.list_directory(dir_path):
+		if entry.ends_with("/"):
+			_scan_tile_scripts_recursive(dir_path.path_join(entry.trim_suffix("/")))
+		elif entry.ends_with(".gd"):
+			_try_register_tile_script(dir_path.path_join(entry))
+
+func _try_register_tile_script(path : String) -> void:
+	var res : Resource = ResourceLoader.load(path)
+	if not (res is GDScript):
+		return
+	var script : GDScript = res as GDScript
+	if not _script_extends_tracked_tile_data(script):
+		return
+	var constants : Dictionary = script.get_script_constant_map()
+	if constants.has("TILE"):
+		var tile_val : Variant = constants["TILE"]
+		if tile_val is int:
+			_tile_data_classes[tile_val as TileManager.Tile] = script
+
+func _script_extends_tracked_tile_data(script : GDScript) -> bool:
+	var base : Script = script.get_base_script()
+	while base != null:
+		if base == TrackedTileData:
+			return true
+		base = base.get_base_script()
+	return false
+
 func _create_tile_data(tile : TileManager.Tile, cell_coords : Vector2i, direction : Vector2i, is_flipped : bool = false) -> TrackedTileData:
-	var constant_map : Dictionary = (TrackedTileData as GDScript).get_script_constant_map()
-	for value : Variant in constant_map.values():
-		if value is GDScript and value.get_script_constant_map().get("TILE") == tile:
-			return value.new(cell_coords, tile, self, tilemap, direction, is_flipped)
+	if _tile_data_classes.is_empty():
+		_register_tile_data_classes()
+	var script : GDScript = _tile_data_classes.get(tile)
+	if script != null:
+		return script.new(cell_coords, tile, self, tilemap, direction, is_flipped)
 	return null
 
 func _on_tile_editor_tile_placed(tile : TileManager.Tile, cell_coords : Vector2i, direction : Vector2i, is_flipped : bool = false, filter_text : String = "") -> void:
@@ -267,14 +327,13 @@ func _on_tile_editor_tile_placed(tile : TileManager.Tile, cell_coords : Vector2i
 		tracked_tiles.erase(cell_coords)
 	var tile_data : TrackedTileData = _create_tile_data(tile, cell_coords, direction, is_flipped)
 	if tile_data != null:
-		if tile_data is TrackedTileData.FilterTileData and not filter_text.is_empty():
-			(tile_data as TrackedTileData.FilterTileData).set_filter_text(filter_text)
+		if tile_data is FilterTileData and not filter_text.is_empty():
+			(tile_data as FilterTileData).set_filter_text(filter_text)
 		tracked_tiles[cell_coords] = tile_data
 		if not tile_data.is_conveyor:
 			_handle_conveyor_removed(cell_coords)
 	else:
 		_handle_conveyor_removed(cell_coords)
-
 
 func _on_tile_editor_tile_removed(_tile : TileManager.Tile, cell_coords : Vector2i) -> void:
 	if tracked_tiles.has(cell_coords):

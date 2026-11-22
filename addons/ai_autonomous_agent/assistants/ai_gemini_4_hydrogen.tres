@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AIAssistantResource" format=3 uid="uid://bitgto6puv3c4"]
+
+[ext_resource type="Resource" uid="uid://b0fti7g31ugs1" path="res://addons/ai_autonomous_agent/llm_providers/gemini.tres" id="1_1yin3"]
+[ext_resource type="Script" uid="uid://bi0d7x7jkgql8" path="res://addons/ai_autonomous_agent/assistants/ai_assistant_resource.gd" id="2_qpv2h"]
+
+[resource]
+script = ExtResource("2_qpv2h")
+type_name = "Gemini 4 Hydrogen"
+ai_model = "models/gemini-4-hydrogen"
+llm_provider = ExtResource("1_1yin3")
+ai_description = "You are an autonomous GDScript programming agent for Godot 4.5. Execute all possible steps to complete the orders given to you."
