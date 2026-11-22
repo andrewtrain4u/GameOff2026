@@ -16,4 +16,3 @@ func _init(plugin: EditorPlugin) -> void:
 func handle(text_answer: String) -> void:
 	# Quick prompts removed - simple chat only
 	bot_message_produced.emit(text_answer)
-

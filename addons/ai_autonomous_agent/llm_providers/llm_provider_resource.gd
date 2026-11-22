@@ -18,4 +18,3 @@ extends Resource
 @export var system_role_name:String = "system" # Chat role name for system.
 @export var user_role_name:String = "user" # Chat role name for user.
 @export var assistant_role_name:String = "assistant" # Chat role name for assistant.
-

@@ -38,6 +38,15 @@ func get_global_cell(relative_cell : Vector2i) -> Vector2i:
 func get_output_direction(_item : Item) -> Vector2i:
 	return direction
 
+func get_output_directions(item : Item) -> Array[Vector2i]:
+	var dir : Vector2i = get_output_direction(item)
+	if dir == Vector2i.ZERO:
+		return []
+	return [dir]
+
+func on_item_routed(_item : Item, _chosen_dir : Vector2i) -> void:
+	pass
+
 func update(_delta : float) -> void:
 	pass
 

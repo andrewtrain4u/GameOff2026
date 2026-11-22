@@ -20,12 +20,13 @@ func update(delta : float) -> void:
 	var check_cell_2 : Vector2i = get_global_cell(input_cell_2)
 	var out_cell : Vector2i = get_global_cell(output_cell)
 	
-	input_1 = item_manager.occupied_cells.get(check_cell_1)
-	input_2 = item_manager.occupied_cells.get(check_cell_2)
+	input_1 = item_manager.get_settled_item_at(check_cell_1)
+	input_2 = item_manager.get_settled_item_at(check_cell_2)
 	
 	# If it has both inputs and it is cooled down
 	if cooldown <= 0.0 and input_1 and input_2 and item_manager.can_spawn_item_at(out_cell):
 		cooldown = COMBINE_INTERVAL
+		var combined_text : String = input_1.text + input_2.text
 		item_manager.remove_item(input_1)
 		item_manager.remove_item(input_2)
-		item_manager.create_new_item(out_cell, input_1.text + input_2.text)
+		item_manager.create_new_item(out_cell, combined_text)

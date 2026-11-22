@@ -16,7 +16,7 @@ func update(delta : float) -> void:
 	var check_cell : Vector2i = get_global_cell(input_cell)
 	var out_cell : Vector2i = get_global_cell(output_cell)
 
-	input_item = item_manager.occupied_cells.get(check_cell)
+	input_item = item_manager.get_settled_item_at(check_cell)
 
 	if cooldown <= 0.0 and input_item and item_manager.can_spawn_item_at(out_cell):
 		if _is_first_char_letter(input_item.text):

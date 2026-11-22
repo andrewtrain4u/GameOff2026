@@ -9,16 +9,18 @@ func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_t
 	is_conveyor = true
 
 func get_output_direction(_item : Item) -> Vector2i:
+	var right_dir : Vector2i = get_global_cell(Vector2i.RIGHT) - cell_pos
+	return right_dir if go_right else direction
+
+func get_output_directions(_item : Item) -> Array[Vector2i]:
 	var forward_dir : Vector2i = direction
 	var right_dir : Vector2i = get_global_cell(Vector2i.RIGHT) - cell_pos
-	
-	var preferred_dir : Vector2i = right_dir if go_right else forward_dir
-	var fallback_dir : Vector2i = forward_dir if go_right else right_dir
-	
-	if item_manager.can_spawn_item_at(cell_pos + preferred_dir):
+	if go_right:
+		return [right_dir, forward_dir]
+	return [forward_dir, right_dir]
+
+func on_item_routed(_item : Item, chosen_dir : Vector2i) -> void:
+	var right_dir : Vector2i = get_global_cell(Vector2i.RIGHT) - cell_pos
+	var preferred_dir : Vector2i = right_dir if go_right else direction
+	if chosen_dir == preferred_dir:
 		go_right = not go_right
-		return preferred_dir
-	elif item_manager.can_spawn_item_at(cell_pos + fallback_dir):
-		return fallback_dir
-	
-	return preferred_dir

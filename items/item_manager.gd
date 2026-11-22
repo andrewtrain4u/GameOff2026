@@ -7,6 +7,13 @@ signal goal_item_submitted(item_text : String)
 const SaveManagerScript := preload("res://save_system/save_manager.gd")
 const SerializationUtilsScript := preload("res://save_system/serialization_utils.gd")
 const TILES_DIR : String = "res://tilemap/tiles"
+const MAX_FRAME_DELTA : float = 0.5
+const MERGE_OFFSETS : Array[Vector2i] = [
+	Vector2i.UP,
+	Vector2i.RIGHT,
+	Vector2i.DOWN,
+	Vector2i.LEFT,
+]
 
 @export var tilemap : TileMapLayer
 @export var ore_layer : TileMapLayer
@@ -17,12 +24,17 @@ const TILES_DIR : String = "res://tilemap/tiles"
 
 var active_items : Array[Item] = []
 var unused_items : Array[Item] = []
+## Maps each item's claimed cell (target_cell when moving, cell_pos when stationary) to that Item.
 var occupied_cells : Dictionary[Vector2i, Item] = {}
+## Maps source cell_pos to the Item currently departing it while moving toward target_cell.
+var departing_cells : Dictionary[Vector2i, Item] = {}
 var tracked_tiles : Dictionary[Vector2i, TrackedTileData] = {}
 var current_goal_word : String = ""
 var tunnel_range_bonus : int = 0
 
 var _tile_data_classes : Dictionary[TileManager.Tile, GDScript] = {}
+var _merge_turn : Dictionary[Vector2i, int] = {}
+var _current_step_budget : float = 0.0
 
 func _ready() -> void:
 	assert(tilemap, "TileMap node not found! Check the export")
@@ -49,47 +61,309 @@ func _exit_tree() -> void:
 	save_mgr.call("unregister_simulation_node", self)
 	save_mgr.call("unregister_saveable", "items", self)
 
-func _process(delta: float) -> void:
+func _process(delta : float) -> void:
+	var remaining_time : float = minf(delta, MAX_FRAME_DELTA)
+	if remaining_time <= 0.0:
+		return
+
+	if move_speed <= 0.0:
+		for tile_data : TrackedTileData in tracked_tiles.values():
+			tile_data.update(remaining_time)
+		return
+
+	var cell_px : float = 64.0
+	if tilemap.tile_set != null:
+		cell_px = float(mini(tilemap.tile_set.tile_size.x, tilemap.tile_set.tile_size.y))
+	var max_step_delta : float = maxf(1.0, cell_px * 0.5) / move_speed
+
+	while remaining_time > 0.0:
+		var step_delta : float = minf(remaining_time, max_step_delta)
+		remaining_time -= step_delta
+		_step_simulation(step_delta)
+
+func _step_simulation(step_delta : float) -> void:
+	_current_step_budget = move_speed * step_delta
+
+	# Phase 1: Advance items already in motion; arrived items settle and keep leftover movement budget.
+	_advance_moving_items(_current_step_budget)
+
+	# Phase 2: Update all tracked tiles (goals, trash, tunnels, machines, and spawners).
 	for tile_data : TrackedTileData in tracked_tiles.values():
-		tile_data.update(delta)
-		
+		tile_data.update(step_delta)
+
+	_current_step_budget = 0.0
+
+	# Phase 3 & 4: Resolve new belt moves (downstream-first + closed loops) and apply leftover budget.
+	_resolve_and_start_new_movements()
+
+func _advance_moving_items(move_budget : float) -> void:
 	for item : Item in active_items:
-		_update_item_movement(item, delta)
+		if item.is_moving:
+			var target_pos : Vector2 = tilemap.map_to_local(item.target_cell)
+			var dist : float = item.position.distance_to(target_pos)
+			if dist <= move_budget + 0.0001:
+				item.position = target_pos
+				if departing_cells.get(item.cell_pos) == item:
+					departing_cells.erase(item.cell_pos)
+				item.cell_pos = item.target_cell
+				item.is_moving = false
+				item.remaining_move = maxf(0.0, move_budget - dist)
+			else:
+				item.position = item.position.move_toward(target_pos, move_budget)
+				item.remaining_move = 0.0
+		else:
+			item.remaining_move = move_budget
 
-func _update_item_movement(item : Item, delta : float) -> void:
-	if not item.is_moving:
-		var current_tile_data : TrackedTileData = tracked_tiles.get(item.cell_pos)
-		if current_tile_data == null or not current_tile_data.is_conveyor:
-			return
-		
-		var next_cell : Vector2i = item.cell_pos + current_tile_data.get_output_direction(item)
-		var next_tile_data : TrackedTileData = tracked_tiles.get(next_cell)
-		
-		if next_tile_data == null or not next_tile_data.is_conveyor:
-			return
-		
-		if occupied_cells.has(next_cell):
-			return
-			
-		item.target_cell = next_cell
-		item.is_moving = true
-		occupied_cells[next_cell] = item
-	
-	if item.is_moving:
-		var target_pos : Vector2 = tilemap.map_to_local(item.target_cell)
-		item.position = item.position.move_toward(target_pos, move_speed * delta)
-		if item.position.is_equal_approx(target_pos):
-			item.position = target_pos
-			if occupied_cells.get(item.cell_pos) == item:
-				occupied_cells.erase(item.cell_pos)
-			item.cell_pos = item.target_cell
-			item.is_moving = false
+func _resolve_and_start_new_movements() -> void:
+	var newly_moving : Array[Item] = []
+	var open_cells : Array[Vector2i] = []
+	var queued_open : Dictionary[Vector2i, bool] = {}
 
-func can_spawn_item_at(cell_pos : Vector2i) -> bool:
+	# Seed open conveyor cells targeted by stationary items' preferred outputs.
+	for item : Item in active_items:
+		if item.is_moving:
+			continue
+		var tile_data : TrackedTileData = tracked_tiles.get(item.cell_pos)
+		if tile_data == null or not tile_data.is_conveyor:
+			continue
+		var out_dirs : Array[Vector2i] = tile_data.get_output_directions(item)
+		if out_dirs.is_empty():
+			continue
+		var pref_cell : Vector2i = item.cell_pos + out_dirs[0]
+		if _is_conveyor_cell_open(pref_cell) and not queued_open.has(pref_cell):
+			queued_open[pref_cell] = true
+			open_cells.append(pref_cell)
+
+	# Stage A: Downstream pull wavefront with round-robin merges and splitter fallback support.
+	while true:
+		var read_idx : int = 0
+		while read_idx < open_cells.size():
+			var target_cell : Vector2i = open_cells[read_idx]
+			read_idx += 1
+			queued_open.erase(target_cell)
+			_try_pull_into_open_cell(target_cell, false, newly_moving, open_cells, queued_open)
+		open_cells.clear()
+
+		var fallback_cells : Array[Vector2i] = []
+		var queued_fallback : Dictionary[Vector2i, bool] = {}
+		for item : Item in active_items:
+			if item.is_moving:
+				continue
+			var tile_data : TrackedTileData = tracked_tiles.get(item.cell_pos)
+			if tile_data == null or not tile_data.is_conveyor:
+				continue
+			var out_dirs : Array[Vector2i] = tile_data.get_output_directions(item)
+			for i : int in range(1, out_dirs.size()):
+				var alt_cell : Vector2i = item.cell_pos + out_dirs[i]
+				if _is_conveyor_cell_open(alt_cell) and not queued_fallback.has(alt_cell):
+					queued_fallback[alt_cell] = true
+					fallback_cells.append(alt_cell)
+
+		if fallback_cells.is_empty():
+			break
+
+		var progressed : bool = false
+		for alt_cell : Vector2i in fallback_cells:
+			if _try_pull_into_open_cell(alt_cell, true, newly_moving, open_cells, queued_open):
+				progressed = true
+		if not progressed:
+			break
+
+	for item : Item in newly_moving:
+		_advance_newly_started_item(item)
+
+	# Stage B: Detect and rotate completely full closed conveyor loops.
+	var visit_state : Dictionary[Vector2i, int] = {}
+	var stack_cells : Array[Vector2i] = []
+	for item : Item in active_items:
+		if item.is_moving:
+			continue
+		if visit_state.get(item.cell_pos, 0) == 0:
+			_find_and_commit_cycle(item.cell_pos, visit_state, stack_cells)
+
+	for item : Item in active_items:
+		if not item.is_moving:
+			item.remaining_move = 0.0
+
+func _is_conveyor_cell_open(cell_pos : Vector2i) -> bool:
 	if occupied_cells.has(cell_pos):
 		return false
 	var tile_data : TrackedTileData = tracked_tiles.get(cell_pos)
 	return tile_data != null and tile_data.is_conveyor
+
+func _try_pull_into_open_cell(
+	target_cell : Vector2i,
+	allow_fallback : bool,
+	newly_moving : Array[Item],
+	open_cells : Array[Vector2i],
+	queued_open : Dictionary[Vector2i, bool]
+) -> bool:
+	if not _is_conveyor_cell_open(target_cell):
+		return false
+
+	var last_turn : int = _merge_turn.get(target_cell, -1)
+	for step : int in range(1, 5):
+		var dir_idx : int = posmod(last_turn + step, 4)
+		var from_cell : Vector2i = target_cell + MERGE_OFFSETS[dir_idx]
+		var cand_item : Item = get_settled_item_at(from_cell)
+		if cand_item == null:
+			continue
+		var from_tile : TrackedTileData = tracked_tiles.get(from_cell)
+		if from_tile == null or not from_tile.is_conveyor:
+			continue
+		var out_dirs : Array[Vector2i] = from_tile.get_output_directions(cand_item)
+		if out_dirs.is_empty():
+			continue
+
+		var wanted_dir : Vector2i = target_cell - from_cell
+		var matches : bool = out_dirs[0] == wanted_dir
+		if not matches and allow_fallback:
+			for i : int in range(1, out_dirs.size()):
+				if out_dirs[i] == wanted_dir:
+					matches = true
+					break
+		if not matches:
+			continue
+
+		_commit_item_move(cand_item, target_cell, from_tile, dir_idx)
+		newly_moving.append(cand_item)
+		if not queued_open.has(from_cell):
+			queued_open[from_cell] = true
+			open_cells.append(from_cell)
+		return true
+
+	return false
+
+func _commit_item_move(item : Item, target_cell : Vector2i, from_tile : TrackedTileData, merge_dir_idx : int) -> void:
+	var from_cell : Vector2i = item.cell_pos
+	if occupied_cells.get(from_cell) == item:
+		occupied_cells.erase(from_cell)
+	departing_cells[from_cell] = item
+	occupied_cells[target_cell] = item
+	item.target_cell = target_cell
+	item.is_moving = true
+	_merge_turn[target_cell] = merge_dir_idx
+	from_tile.on_item_routed(item, target_cell - from_cell)
+
+func _advance_newly_started_item(item : Item) -> void:
+	var start_pos : Vector2 = tilemap.map_to_local(item.cell_pos)
+	var end_pos : Vector2 = tilemap.map_to_local(item.target_cell)
+	var total_dist : float = start_pos.distance_to(end_pos)
+	var step_dist : float = item.remaining_move
+
+	# Never advance further along our cell than the item currently departing target_cell.
+	var ahead_item : Item = departing_cells.get(item.target_cell)
+	if ahead_item != null and ahead_item != item:
+		var ahead_origin : Vector2 = tilemap.map_to_local(ahead_item.cell_pos)
+		var ahead_dist : float = ahead_origin.distance_to(ahead_item.position)
+		step_dist = minf(step_dist, ahead_dist)
+
+	step_dist = clampf(step_dist, 0.0, maxf(0.0, total_dist - 0.001))
+	item.position = start_pos.move_toward(end_pos, step_dist)
+	item.remaining_move = 0.0
+
+func _find_and_commit_cycle(cell : Vector2i, visit_state : Dictionary[Vector2i, int], stack_cells : Array[Vector2i]) -> bool:
+	var item : Item = get_settled_item_at(cell)
+	if item == null:
+		visit_state[cell] = 2
+		return false
+	var tile_data : TrackedTileData = tracked_tiles.get(cell)
+	if tile_data == null or not tile_data.is_conveyor:
+		visit_state[cell] = 2
+		return false
+
+	visit_state[cell] = 1
+	stack_cells.append(cell)
+
+	var out_dirs : Array[Vector2i] = tile_data.get_output_directions(item)
+	for dir : Vector2i in out_dirs:
+		var next_cell : Vector2i = cell + dir
+		var next_tile : TrackedTileData = tracked_tiles.get(next_cell)
+		if next_tile == null or not next_tile.is_conveyor:
+			continue
+		var next_state : int = visit_state.get(next_cell, 0)
+		if next_state == 1:
+			var cycle_start_idx : int = stack_cells.find(next_cell)
+			if cycle_start_idx != -1:
+				var cycle_slice : Array[Vector2i] = stack_cells.slice(cycle_start_idx)
+				_commit_cycle_moves(cycle_slice)
+				stack_cells.pop_back()
+				visit_state[cell] = 2
+				return true
+		elif next_state == 0:
+			if get_settled_item_at(next_cell) != null:
+				if _find_and_commit_cycle(next_cell, visit_state, stack_cells) and item.is_moving:
+					stack_cells.pop_back()
+					visit_state[cell] = 2
+					return true
+
+	stack_cells.pop_back()
+	visit_state[cell] = 2
+	return false
+
+func _commit_cycle_moves(cycle_cells : Array[Vector2i]) -> void:
+	var count : int = cycle_cells.size()
+	if count < 2:
+		return
+
+	var cycle_items : Array[Item] = []
+	var cycle_move : float = INF
+	for cell : Vector2i in cycle_cells:
+		var itm : Item = get_settled_item_at(cell)
+		if itm == null:
+			return
+		cycle_items.append(itm)
+		cycle_move = minf(cycle_move, itm.remaining_move)
+
+	for i : int in range(count):
+		var from_cell : Vector2i = cycle_cells[i]
+		var to_cell : Vector2i = cycle_cells[(i + 1) % count]
+		var itm : Item = cycle_items[i]
+		var from_tile : TrackedTileData = tracked_tiles.get(from_cell)
+
+		departing_cells[from_cell] = itm
+		occupied_cells[to_cell] = itm
+		itm.target_cell = to_cell
+		itm.is_moving = true
+
+		var merge_idx : int = MERGE_OFFSETS.find(from_cell - to_cell)
+		if merge_idx != -1:
+			_merge_turn[to_cell] = merge_idx
+
+		if from_tile != null:
+			from_tile.on_item_routed(itm, to_cell - from_cell)
+
+	for i : int in range(count):
+		var itm : Item = cycle_items[i]
+		var start_pos : Vector2 = tilemap.map_to_local(itm.cell_pos)
+		var end_pos : Vector2 = tilemap.map_to_local(itm.target_cell)
+		var total_dist : float = start_pos.distance_to(end_pos)
+		var step_dist : float = clampf(cycle_move, 0.0, maxf(0.0, total_dist - 0.001))
+		itm.position = start_pos.move_toward(end_pos, step_dist)
+		itm.remaining_move = 0.0
+
+func get_settled_item_at(cell_pos : Vector2i) -> Item:
+	var item : Item = occupied_cells.get(cell_pos)
+	if item != null and not item.is_moving and item.cell_pos == cell_pos:
+		return item
+	return null
+
+func can_spawn_item_at(cell_pos : Vector2i) -> bool:
+	if occupied_cells.has(cell_pos) or departing_cells.has(cell_pos):
+		return false
+	var tile_data : TrackedTileData = tracked_tiles.get(cell_pos)
+	return tile_data != null and tile_data.is_conveyor
+
+func teleport_item(item : Item, dest_cell : Vector2i) -> bool:
+	if item == null or item.is_moving or not can_spawn_item_at(dest_cell):
+		return false
+	if occupied_cells.get(item.cell_pos) == item:
+		occupied_cells.erase(item.cell_pos)
+	occupied_cells[dest_cell] = item
+	item.cell_pos = dest_cell
+	item.target_cell = dest_cell
+	item.position = tilemap.map_to_local(dest_cell)
+	return true
 
 func _acquire_item_instance() -> Item:
 	if not unused_items.is_empty():
@@ -109,6 +383,7 @@ func create_new_item(cell_pos : Vector2i, initial_string : String) -> Item:
 	new_item.cell_pos = cell_pos
 	new_item.target_cell = cell_pos
 	new_item.is_moving = false
+	new_item.remaining_move = _current_step_budget
 	new_item.position = tilemap.map_to_local(cell_pos)
 	
 	active_items.append(new_item)
@@ -124,8 +399,11 @@ func remove_item(item : Item) -> void:
 		occupied_cells.erase(item.cell_pos)
 	if occupied_cells.get(item.target_cell) == item:
 		occupied_cells.erase(item.target_cell)
+	if departing_cells.get(item.cell_pos) == item:
+		departing_cells.erase(item.cell_pos)
 	
 	item.is_moving = false
+	item.remaining_move = 0.0
 	
 	if unused_items.size() < max_pool_size:
 		item.visible = false
@@ -137,6 +415,8 @@ func clear_all_items() -> void:
 	for i : int in range(active_items.size() - 1, -1, -1):
 		remove_item(active_items[i])
 	occupied_cells.clear()
+	departing_cells.clear()
+	_merge_turn.clear()
 
 func get_tunnel_range_bonus() -> int:
 	return tunnel_range_bonus
@@ -216,46 +496,74 @@ func load_data(data : Dictionary) -> void:
 		var current_tile : TrackedTileData = tracked_tiles.get(cell_pos)
 		if current_tile == null or not current_tile.is_conveyor:
 			continue
-		if occupied_cells.has(cell_pos):
-			continue
 
 		if is_moving:
 			var next_tile : TrackedTileData = tracked_tiles.get(target_cell)
-			if next_tile == null or not next_tile.is_conveyor or occupied_cells.has(target_cell):
+			if next_tile == null or not next_tile.is_conveyor or occupied_cells.has(target_cell) or departing_cells.has(cell_pos):
 				is_moving = false
 				target_cell = cell_pos
 				progress = 0.0
+
+		if not is_moving and occupied_cells.has(cell_pos):
+			continue
 
 		var restored_item : Item = _acquire_item_instance()
 		restored_item.text = text_str
 		restored_item.cell_pos = cell_pos
 		restored_item.target_cell = target_cell
 		restored_item.is_moving = is_moving
+		restored_item.remaining_move = 0.0
 
 		var start_pos : Vector2 = tilemap.map_to_local(cell_pos)
 		if is_moving:
 			var end_pos : Vector2 = tilemap.map_to_local(target_cell)
 			restored_item.position = start_pos.lerp(end_pos, progress)
 			occupied_cells[target_cell] = restored_item
+			departing_cells[cell_pos] = restored_item
 		else:
 			restored_item.position = start_pos
+			occupied_cells[cell_pos] = restored_item
 
 		active_items.append(restored_item)
-		occupied_cells[cell_pos] = restored_item
 
 func _handle_conveyor_removed(cell_coords : Vector2i) -> void:
+	_merge_turn.erase(cell_coords)
+
+	# Remove any item currently departing the removed cell
+	var departing_item : Item = departing_cells.get(cell_coords)
+	if departing_item != null:
+		remove_item(departing_item)
+
 	var item : Item = occupied_cells.get(cell_coords)
 	if item == null:
 		return
-	
-	# If the item is currently on the removed cell, delete the item
+
+	# If the item is settled on the removed cell, delete it; if moving toward it, roll back cleanly
 	if item.cell_pos == cell_coords:
 		remove_item(item)
-	# If the item was moving toward the removed cell, stop its movement
 	elif item.target_cell == cell_coords:
-		occupied_cells.erase(cell_coords)
-		item.target_cell = item.cell_pos
+		_rollback_item_move(item)
+
+func _rollback_item_move(item : Item) -> void:
+	var origin : Vector2i = item.cell_pos
+	if occupied_cells.get(item.target_cell) == item:
+		occupied_cells.erase(item.target_cell)
+	if departing_cells.get(origin) == item:
+		departing_cells.erase(origin)
+
+	var follower : Item = occupied_cells.get(origin)
+	if follower != null and follower != item and follower.is_moving and follower.target_cell == origin:
+		_rollback_item_move(follower)
+
+	var origin_tile : TrackedTileData = tracked_tiles.get(origin)
+	if origin_tile != null and origin_tile.is_conveyor and not occupied_cells.has(origin):
+		item.target_cell = origin
 		item.is_moving = false
+		item.remaining_move = 0.0
+		item.position = tilemap.map_to_local(origin)
+		occupied_cells[origin] = item
+	else:
+		remove_item(item)
 
 func _register_tile_data_classes() -> void:
 	_tile_data_classes.clear()

@@ -16,8 +16,8 @@ const INPUT_CELLS : Array[Vector2i] = [
 func update(_delta : float) -> void:
 	for offset : Vector2i in INPUT_CELLS:
 		var check_cell : Vector2i = get_global_cell(offset)
-		var input : Item = item_manager.occupied_cells.get(check_cell)
-		if input != null and not input.is_moving and input.cell_pos == check_cell:
+		var input : Item = item_manager.get_settled_item_at(check_cell)
+		if input != null:
 			var item_text : String = input.text
 			item_manager.remove_item(input)
 			item_manager.submit_goal_item(item_text)

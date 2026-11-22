@@ -23,4 +23,3 @@ static func remove_think_tags(original_text:String) -> String:
 			print("[AI assistant thinking process]:\n%s" % think_content)
 		return remove_think_tags(prefix + suffix)
 	return original_text.strip_edges(true)
-
