@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://game_ui/main_menu/main_menu_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://game_ui/pause_menu/pause_menu.gd" id="2_script"]
+[ext_resource type="Resource" uid="uid://cc1gsv4qq5yn3" path="res://tilemap/tile_manager.tres" id="3_tilemgr"]
+[ext_resource type="Resource" path="res://tilemap/selection_manager.tres" id="4_selmgr"]
+[ext_resource type="PackedScene" path="res://game_ui/settings_menu/SettingsMenu.tscn" id="5_settings"]
+
+[node name="PauseMenu" type="Control" node_paths=PackedStringArray("menu_button", "pause_overlay", "pause_panel", "resume_button", "settings_button", "main_menu_button", "quit_button", "settings_menu")]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+menu_button = NodePath("MenuButton")
+pause_overlay = NodePath("PauseOverlay")
+pause_panel = NodePath("PauseOverlay/CenterContainer/PausePanel")
+resume_button = NodePath("PauseOverlay/CenterContainer/PausePanel/VBoxContainer/ButtonsVBox/ResumeButton")
+settings_button = NodePath("PauseOverlay/CenterContainer/PausePanel/VBoxContainer/ButtonsVBox/SettingsButton")
+main_menu_button = NodePath("PauseOverlay/CenterContainer/PausePanel/VBoxContainer/ButtonsVBox/MainMenuButton")
+quit_button = NodePath("PauseOverlay/CenterContainer/PausePanel/VBoxContainer/ButtonsVBox/QuitButton")
+settings_menu = NodePath("PauseOverlay/SettingsMenu")
+tile_manager = ExtResource("3_tilemgr")
+selection_manager = ExtResource("4_selmgr")
+
+[node name="MenuButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -302.0
+offset_top = 12.0
+offset_right = -194.0
+offset_bottom = 58.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "Menu"
+
+[node name="PauseOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="CenterContainer" type="CenterContainer" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PausePanel" type="PanelContainer" parent="PauseOverlay/CenterContainer"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PauseOverlay/CenterContainer/PausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="TitleLabel" type="Label" parent="PauseOverlay/CenterContainer/PausePanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="PauseOverlay/CenterContainer/PausePanel/VBoxContainer"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 14
+
+[node name="ResumeButton" type="Button" parent="PauseOverlay/CenterContainer/PausePanel/VBoxContainer/ButtonsVBox"]
+custom_minimum_size = Vector2(280, 52)
+layout_mode = 2
+text = "Resume"
+
+[node name="SettingsButton" type="Button" parent="PauseOverlay/CenterContainer/PausePanel/VBoxContainer/ButtonsVBox"]
+custom_minimum_size = Vector2(280, 52)
+layout_mode = 2
+text = "Settings"
+
+[node name="MainMenuButton" type="Button" parent="PauseOverlay/CenterContainer/PausePanel/VBoxContainer/ButtonsVBox"]
+custom_minimum_size = Vector2(280, 52)
+layout_mode = 2
+text = "Save & Main Menu"
+
+[node name="QuitButton" type="Button" parent="PauseOverlay/CenterContainer/PausePanel/VBoxContainer/ButtonsVBox"]
+custom_minimum_size = Vector2(280, 52)
+layout_mode = 2
+text = "Quit to Desktop"
+
+[node name="SettingsMenu" parent="PauseOverlay" instance=ExtResource("5_settings")]
+layout_mode = 1
+show_backdrop = false

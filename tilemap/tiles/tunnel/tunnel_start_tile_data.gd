@@ -3,9 +3,11 @@ class_name TunnelStartTileData
 
 const TILE : TileManager.Tile = TileManager.Tile.TUNNEL_START
 const MAX_DISTANCE : int = 5
+const COST := 5
 
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
 	super(pos, type, manager, new_tilemap, dir, flipped)
+	cost = COST
 	is_conveyor = true
 
 func get_output_direction(_item : Item) -> Vector2i:

@@ -421,6 +421,14 @@ func clear_all_items() -> void:
 func get_tunnel_range_bonus() -> int:
 	return tunnel_range_bonus
 
+func get_tile_cost_at(cell_coords : Vector2i, fallback_tile : TileManager.Tile = TileManager.Tile.AIR) -> int:
+	var tile_data : TrackedTileData = tracked_tiles.get(cell_coords)
+	if tile_data != null:
+		return tile_data.cost
+	if fallback_tile != TileManager.Tile.AIR and tile_manager != null:
+		return tile_manager.get_tile_cost(fallback_tile)
+	return 0
+
 func get_filter_text_at(cell_coords : Vector2i) -> String:
 	var tile_data : TrackedTileData = tracked_tiles.get(cell_coords)
 	if tile_data is FilterTileData:

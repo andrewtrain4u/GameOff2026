@@ -11,6 +11,7 @@ const SerializationUtilsScript := preload("res://save_system/serialization_utils
 @export var tile_manager : TileManager
 @export var selection_manager : SelectionManager
 @export var item_manager : ItemManager
+@export var goal_tracker : GoalTracker
 @export var particle_player : ParticlePlayer
 @export var placement_delay : float = 0.15
 
@@ -24,8 +25,9 @@ class PendingPlacement:
 	var filter_text : String
 	var time_remaining : float
 	var rect : Rect2
+	var cost : int
 
-	func _init(p_tile : TileManager.Tile, p_coords : Vector2i, p_dir : TileManager.Direction, p_flipped : bool, p_filter : String, p_delay : float, p_rect : Rect2) -> void:
+	func _init(p_tile : TileManager.Tile, p_coords : Vector2i, p_dir : TileManager.Direction, p_flipped : bool, p_filter : String, p_delay : float, p_rect : Rect2, p_cost : int) -> void:
 		tile = p_tile
 		cell_coords = p_coords
 		direction = p_dir
@@ -33,6 +35,7 @@ class PendingPlacement:
 		filter_text = p_filter
 		time_remaining = p_delay
 		rect = p_rect
+		cost = p_cost
 
 var pending_placements : Array[PendingPlacement] = []
 var has_last_drag_conveyor : bool = false
@@ -44,6 +47,9 @@ func _ready() -> void:
 	assert(tile_manager, "Tile Manager not found! Check the export")
 	assert(selection_manager, "Selection Manager not found! Check the export")
 	assert(item_manager, "Item Manager not found! Check the export")
+
+	if goal_tracker == null:
+		goal_tracker = get_tree().get_first_node_in_group(&"goal_tracker") as GoalTracker
 	
 	tile_manager.active_tile = TileManager.Tile.AIR
 
@@ -79,9 +85,12 @@ func _process(delta: float) -> void:
 			tile_manager.active_tile = TileManager.Tile.AIR
 			return
 		if Input.is_action_pressed("Place"):
-			selection_manager.update_drag_selection(cell_coords)
+			if selection_manager.point_2 != cell_coords:
+				selection_manager.update_drag_selection(cell_coords)
+				selection_manager.selection_cost = get_selection_cost()
 		else:
 			selection_manager.end_drag_selection(cell_coords)
+			selection_manager.selection_cost = get_selection_cost()
 		return
 
 	if is_interacting_with_ui:
@@ -94,6 +103,7 @@ func _process(delta: float) -> void:
 
 	if Input.is_key_pressed(KEY_SHIFT) and Input.is_action_just_pressed("Place"):
 		selection_manager.begin_drag_selection(cell_coords)
+		selection_manager.selection_cost = get_selection_cost()
 		return
 
 	if Input.is_action_just_pressed("Paste"):
@@ -138,9 +148,9 @@ func _process(delta: float) -> void:
 func _handle_conveyor_drag_placement(active_tile : TileManager.Tile, target_cell : Vector2i) -> void:
 	if not has_last_drag_conveyor:
 		if can_place_tile(target_cell, active_tile, tile_manager.direction, tile_manager.is_flipped):
-			queue_tile_placement(active_tile, target_cell, tile_manager.direction, tile_manager.is_flipped, "")
-			has_last_drag_conveyor = true
-			last_drag_conveyor_cell = target_cell
+			if queue_tile_placement(active_tile, target_cell, tile_manager.direction, tile_manager.is_flipped, ""):
+				has_last_drag_conveyor = true
+				last_drag_conveyor_cell = target_cell
 		elif _is_conveyor_at_or_pending(target_cell):
 			has_last_drag_conveyor = true
 			last_drag_conveyor_cell = target_cell
@@ -157,8 +167,10 @@ func _handle_conveyor_drag_placement(active_tile : TileManager.Tile, target_cell
 		_redirect_conveyor_at(last_drag_conveyor_cell, step_dir)
 
 		if can_place_tile(next_cell, active_tile, tile_manager.direction, tile_manager.is_flipped):
-			queue_tile_placement(active_tile, next_cell, tile_manager.direction, tile_manager.is_flipped, "")
-			last_drag_conveyor_cell = next_cell
+			if queue_tile_placement(active_tile, next_cell, tile_manager.direction, tile_manager.is_flipped, ""):
+				last_drag_conveyor_cell = next_cell
+			else:
+				break
 		elif _is_conveyor_at_or_pending(next_cell):
 			last_drag_conveyor_cell = next_cell
 		else:
@@ -182,7 +194,7 @@ func _get_conveyor_drag_path(from_cell : Vector2i, to_cell : Vector2i) -> Array[
 	# If the preferred intermediate corner cell is blocked by a non-conveyor tile, try the other axis first
 	if diff.x != 0 and diff.y != 0:
 		var first_corner : Vector2i = Vector2i(to_cell.x, from_cell.y) if x_first else Vector2i(from_cell.x, to_cell.y)
-		if not can_place_tile(first_corner, TileManager.Tile.CONVEYOR) and not _is_conveyor_at_or_pending(first_corner):
+		if not can_place_tile(first_corner, TileManager.Tile.CONVEYOR, tile_manager.direction, tile_manager.is_flipped, false) and not _is_conveyor_at_or_pending(first_corner):
 			x_first = not x_first
 
 	if x_first:
@@ -228,18 +240,23 @@ func _redirect_conveyor_at(cell_coords : Vector2i, new_dir : TileManager.Directi
 		tile_placed.emit(existing_tile, cell_coords, tile_manager.get_direction_vector(new_dir), flipped, "")
 		_update_conveyor_and_neighbors(cell_coords)
 
-func queue_tile_placement(tile : TileManager.Tile, cell_coords : Vector2i, dir : TileManager.Direction, flipped : bool, filter_text : String = "") -> void:
+func queue_tile_placement(tile : TileManager.Tile, cell_coords : Vector2i, dir : TileManager.Direction, flipped : bool, filter_text : String = "", spend_cost : bool = true) -> bool:
+	var cost : int = tile_manager.get_tile_cost(tile)
+	if spend_cost and goal_tracker != null and not goal_tracker.spend_points(cost):
+		return false
+
 	if particle_player != null:
 		particle_player.play_placement_particles(tile, cell_coords, dir, flipped)
 	
 	if placement_delay <= 0.0:
 		_finalize_tile_placement(tile, cell_coords, dir, flipped, filter_text)
-		return
+		return true
 	
 	var tile_rect : Rect2 = tile_manager.get_tile_rect(tile, dir, flipped)
 	tile_rect.position += Vector2(cell_coords)
-	var pending := PendingPlacement.new(tile, cell_coords, dir, flipped, filter_text, placement_delay, tile_rect)
+	var pending := PendingPlacement.new(tile, cell_coords, dir, flipped, filter_text, placement_delay, tile_rect, cost)
 	pending_placements.append(pending)
+	return true
 
 func flush_pending_placements() -> void:
 	while not pending_placements.is_empty():
@@ -260,6 +277,8 @@ func _finalize_tile_placement(tile : TileManager.Tile, cell_coords : Vector2i, d
 	tile_placed.emit(tile, cell_coords, tile_manager.get_direction_vector(dir), flipped, filter_text)
 	if tile_manager.is_conveyor_tile(tile):
 		_update_conveyor_and_neighbors(cell_coords)
+	if selection_manager.mode == SelectionManager.Mode.SELECTING or selection_manager.mode == SelectionManager.Mode.SELECTED:
+		selection_manager.selection_cost = get_selection_cost()
 
 func _update_conveyor_and_neighbors(cell_coords : Vector2i) -> void:
 	_update_conveyor_autotile(cell_coords)
@@ -310,6 +329,24 @@ func _does_conveyor_feed_into(from_cell : Vector2i, to_cell : Vector2i) -> bool:
 	var neighbor_out_vec : Vector2i = tile_manager.get_direction_vector(neighbor_dir)
 	return from_cell + neighbor_out_vec == to_cell
 
+func get_selection_cost() -> int:
+	var rect : Rect2i = selection_manager.get_selection_rect()
+	var origins : Dictionary[Vector2i, bool] = {}
+
+	for x : int in range(rect.position.x, rect.end.x):
+		for y : int in range(rect.position.y, rect.end.y):
+			var origin : Variant = get_large_tile_origin(Vector2i(x, y))
+			if origin != null:
+				origins[origin as Vector2i] = true
+
+	var total_cost : int = 0
+	for origin_coords : Vector2i in origins.keys():
+		var tile : TileManager.Tile = tilemap.get_cell_source_id(origin_coords) as TileManager.Tile
+		if tile == TileManager.Tile.AIR or tile == TileManager.Tile.GOAL or tile == -1:
+			continue
+		total_cost += item_manager.get_tile_cost_at(origin_coords, tile)
+	return total_cost
+
 func copy_selection(cut : bool = false) -> void:
 	var rect : Rect2i = selection_manager.get_selection_rect()
 	var center : Vector2i = (rect.position + rect.end - Vector2i.ONE) / 2
@@ -341,14 +378,37 @@ func copy_selection(cut : bool = false) -> void:
 	selection_manager.clipboard_updated.emit()
 
 func paste_clipboard(center_coords : Vector2i) -> void:
+	if selection_manager.clipboard.is_empty():
+		return
+
+	var total_cost : int = selection_manager.get_clipboard_cost(tile_manager)
+	if goal_tracker != null and not goal_tracker.can_afford(total_cost):
+		return
+
+	var placeable_items : Array[SelectionManager.ClipboardItem] = []
 	for item : SelectionManager.ClipboardItem in selection_manager.clipboard:
 		var target_coords : Vector2i = center_coords + item.offset
-		if can_place_tile(target_coords, item.tile, item.direction, item.is_flipped):
-			queue_tile_placement(item.tile, target_coords, item.direction, item.is_flipped, item.filter_text)
+		if can_place_tile(target_coords, item.tile, item.direction, item.is_flipped, false):
+			placeable_items.append(item)
 
-func can_place_tile(cell_coords : Vector2i, tile : TileManager.Tile, dir : TileManager.Direction = tile_manager.direction, flipped : bool = tile_manager.is_flipped) -> bool:
+	if placeable_items.is_empty():
+		return
+
+	if goal_tracker != null and not goal_tracker.spend_points(total_cost):
+		return
+
+	for item : SelectionManager.ClipboardItem in placeable_items:
+		var target_coords : Vector2i = center_coords + item.offset
+		if can_place_tile(target_coords, item.tile, item.direction, item.is_flipped, false):
+			queue_tile_placement(item.tile, target_coords, item.direction, item.is_flipped, item.filter_text, false)
+
+func can_place_tile(cell_coords : Vector2i, tile : TileManager.Tile, dir : TileManager.Direction = tile_manager.direction, flipped : bool = tile_manager.is_flipped, check_cost : bool = true) -> bool:
 	if tile == TileManager.Tile.GOAL:
 		return false
+
+	if check_cost and goal_tracker != null:
+		if not goal_tracker.can_afford(tile_manager.get_tile_cost(tile)):
+			return false
 	
 	if tile == TileManager.Tile.SOURCE:
 		var ore_id : int = ore_layer.get_cell_source_id(cell_coords)
@@ -376,7 +436,10 @@ func delete_tile(cell_coords : Vector2i) -> void:
 	var cell_point := Vector2(cell_coords)
 	for i : int in range(pending_placements.size() - 1, -1, -1):
 		if pending_placements[i].rect.has_point(cell_point):
+			var removed_pending : PendingPlacement = pending_placements[i]
 			pending_placements.remove_at(i)
+			if goal_tracker != null:
+				goal_tracker.handle_tile_deleted(removed_pending.cost)
 
 	var origin : Variant = get_large_tile_origin(cell_coords)
 	if origin != null:
@@ -384,8 +447,11 @@ func delete_tile(cell_coords : Vector2i) -> void:
 		var removed_tile : TileManager.Tile = tilemap.get_cell_source_id(origin_coords) as TileManager.Tile
 		if removed_tile == TileManager.Tile.GOAL:
 			return
+		var cost : int = item_manager.get_tile_cost_at(origin_coords, removed_tile)
 		tilemap.erase_cell(origin_coords)
 		tile_removed.emit(removed_tile, origin_coords)
+		if goal_tracker != null:
+			goal_tracker.handle_tile_deleted(cost)
 		if tile_manager.is_conveyor_tile(removed_tile):
 			_update_conveyor_and_neighbors(origin_coords)
 

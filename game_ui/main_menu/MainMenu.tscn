@@ -1,0 +1,138 @@
+[gd_scene format=3 uid="uid://pgk1hy8lr3cq"]
+
+[ext_resource type="Theme" uid="uid://sk3eimbsm64w" path="res://game_ui/main_menu/main_menu_theme.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://cwbtd5xktkyqw" path="res://game_ui/main_menu/main_menu.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://game_ui/settings_menu/SettingsMenu.tscn" id="3_settings"]
+
+[node name="MainMenu" type="Control" unique_id=279635051 node_paths=PackedStringArray("continue_button", "new_game_button", "settings_button", "quit_button", "confirm_overlay", "confirm_yes_button", "confirm_cancel_button", "settings_menu")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+continue_button = NodePath("CenterContainer/PanelContainer/MenuVBox/ButtonsVBox/ContinueButton")
+new_game_button = NodePath("CenterContainer/PanelContainer/MenuVBox/ButtonsVBox/NewGameButton")
+settings_button = NodePath("CenterContainer/PanelContainer/MenuVBox/ButtonsVBox/SettingsButton")
+quit_button = NodePath("CenterContainer/PanelContainer/MenuVBox/ButtonsVBox/QuitButton")
+confirm_overlay = NodePath("ConfirmOverlay")
+confirm_yes_button = NodePath("ConfirmOverlay/CenterContainer/ConfirmPanel/ConfirmVBox/ButtonsHBox/ConfirmYesButton")
+confirm_cancel_button = NodePath("ConfirmOverlay/CenterContainer/ConfirmPanel/ConfirmVBox/ButtonsHBox/ConfirmCancelButton")
+settings_menu = NodePath("SettingsMenu")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1264756856]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.11492, 0.17, 0.1088, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=499425473]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1578648576]
+layout_mode = 2
+
+[node name="MenuVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer" unique_id=1933424653]
+custom_minimum_size = Vector2(500, 380)
+layout_mode = 2
+theme_override_constants/separation = 42
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/MenuVBox" unique_id=103873859]
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "GAME OFF 2026"
+horizontal_alignment = 1
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MenuVBox" unique_id=2046265389]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 16
+
+[node name="ContinueButton" type="Button" parent="CenterContainer/PanelContainer/MenuVBox/ButtonsVBox" unique_id=203488118]
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+text = "Continue"
+
+[node name="NewGameButton" type="Button" parent="CenterContainer/PanelContainer/MenuVBox/ButtonsVBox" unique_id=64029944]
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+text = "New Game"
+
+[node name="SettingsButton" type="Button" parent="CenterContainer/PanelContainer/MenuVBox/ButtonsVBox" unique_id=772872532]
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/PanelContainer/MenuVBox/ButtonsVBox" unique_id=2061586313]
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 2
+text = "Quit"
+
+[node name="ConfirmOverlay" type="ColorRect" parent="." unique_id=1562443897]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="CenterContainer" type="CenterContainer" parent="ConfirmOverlay" unique_id=976972596]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ConfirmPanel" type="PanelContainer" parent="ConfirmOverlay/CenterContainer" unique_id=997145960]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+
+[node name="ConfirmVBox" type="VBoxContainer" parent="ConfirmOverlay/CenterContainer/ConfirmPanel" unique_id=441569862]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="ConfirmTitle" type="Label" parent="ConfirmOverlay/CenterContainer/ConfirmPanel/ConfirmVBox" unique_id=1328580609]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Start New Game?"
+horizontal_alignment = 1
+
+[node name="ConfirmMessage" type="Label" parent="ConfirmOverlay/CenterContainer/ConfirmPanel/ConfirmVBox" unique_id=452318542]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+text = "Starting a new game will overwrite your current save progress."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonsHBox" type="HBoxContainer" parent="ConfirmOverlay/CenterContainer/ConfirmPanel/ConfirmVBox" unique_id=372281879]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ConfirmCancelButton" type="Button" parent="ConfirmOverlay/CenterContainer/ConfirmPanel/ConfirmVBox/ButtonsHBox" unique_id=1676022731]
+custom_minimum_size = Vector2(160, 50)
+layout_mode = 2
+text = "Cancel"
+
+[node name="ConfirmYesButton" type="Button" parent="ConfirmOverlay/CenterContainer/ConfirmPanel/ConfirmVBox/ButtonsHBox" unique_id=1170690798]
+custom_minimum_size = Vector2(160, 50)
+layout_mode = 2
+text = "Overwrite"
+
+[node name="SettingsMenu" parent="." unique_id=537604429 instance=ExtResource("3_settings")]
+layout_mode = 1

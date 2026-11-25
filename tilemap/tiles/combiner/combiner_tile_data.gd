@@ -8,8 +8,13 @@ var output_cell : Vector2i = Vector2i(0, -1)
 var input_1 : Item
 var input_2 : Item
 
-const COMBINE_INTERVAL := 1.5
+const COMBINE_INTERVAL := 1.0
 var cooldown : float = COMBINE_INTERVAL
+
+const COST := 20
+func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
+	super(pos, type, manager, new_tilemap, dir, flipped)
+	cost = COST
 
 func update(delta : float) -> void:
 	if cooldown > 0.0:

@@ -3,6 +3,7 @@ class_name SelectionManager
 
 signal mode_changed(new_mode : Mode)
 signal selection_updated
+signal selection_cost_changed(new_cost : int)
 signal clipboard_updated
 
 enum Mode {
@@ -33,6 +34,12 @@ var mode : Mode = Mode.NONE:
 			mode_changed.emit(mode)
 			selection_updated.emit()
 
+var selection_cost : int = 0:
+	set(value):
+		if selection_cost != value:
+			selection_cost = value
+			selection_cost_changed.emit(selection_cost)
+
 var point_1 : Vector2i = Vector2i.ZERO
 var point_2 : Vector2i = Vector2i.ZERO
 var clipboard : Array[ClipboardItem] = []
@@ -43,6 +50,7 @@ func start_pasting() -> void:
 
 func cancel() -> void:
 	mode = Mode.NONE
+	selection_cost = 0
 
 func begin_drag_selection(cell : Vector2i) -> void:
 	point_1 = cell
@@ -64,6 +72,14 @@ func get_selection_rect() -> Rect2i:
 	var min_pos : Vector2i = Vector2i(mini(point_1.x, point_2.x), mini(point_1.y, point_2.y))
 	var max_pos : Vector2i = Vector2i(maxi(point_1.x, point_2.x), maxi(point_1.y, point_2.y))
 	return Rect2i(min_pos, (max_pos - min_pos) + Vector2i.ONE)
+
+func get_clipboard_cost(tile_manager : TileManager) -> int:
+	if tile_manager == null:
+		return 0
+	var total : int = 0
+	for item : ClipboardItem in clipboard:
+		total += tile_manager.get_tile_cost(item.tile)
+	return total
 
 func rotate_clipboard(tile_manager : TileManager, ccw : bool = false) -> void:
 	if clipboard.is_empty():

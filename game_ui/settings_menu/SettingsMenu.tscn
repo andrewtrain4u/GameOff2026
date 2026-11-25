@@ -1,0 +1,194 @@
+[gd_scene format=3 uid="uid://bf0gv68ef102a"]
+
+[ext_resource type="Theme" uid="uid://sk3eimbsm64w" path="res://game_ui/main_menu/main_menu_theme.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://b31td015du8ab" path="res://game_ui/settings_menu/settings_menu.gd" id="2_script"]
+
+[node name="SettingsMenu" type="Control" unique_id=470145731 node_paths=PackedStringArray("backdrop", "master_slider", "master_value_label", "music_slider", "music_value_label", "sfx_slider", "sfx_value_label", "fullscreen_check", "vsync_check", "autosave_check", "reset_defaults_button", "back_button")]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+backdrop = NodePath("Backdrop")
+master_slider = NodePath("CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/MasterRow/MasterSlider")
+master_value_label = NodePath("CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/MasterRow/MasterValueLabel")
+music_slider = NodePath("CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/MusicRow/MusicSlider")
+music_value_label = NodePath("CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/MusicRow/MusicValueLabel")
+sfx_slider = NodePath("CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/SfxRow/SfxSlider")
+sfx_value_label = NodePath("CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/SfxRow/SfxValueLabel")
+fullscreen_check = NodePath("CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/FullscreenCheck")
+vsync_check = NodePath("CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/VsyncCheck")
+autosave_check = NodePath("CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/AutosaveCheck")
+reset_defaults_button = NodePath("CenterContainer/SettingsPanel/MainVBox/ButtonsHBox/ResetDefaultsButton")
+back_button = NodePath("CenterContainer/SettingsPanel/MainVBox/ButtonsHBox/BackButton")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=526473631]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=571612757]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsPanel" type="PanelContainer" parent="CenterContainer" unique_id=826583785]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer/SettingsPanel" unique_id=1867272654]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/SettingsPanel/MainVBox" unique_id=1886721123]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/SettingsPanel/MainVBox" unique_id=273537974]
+custom_minimum_size = Vector2(500, 410)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ContentVBox" type="VBoxContainer" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer" unique_id=539023798]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="AudioHeader" type="Label" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=445593043]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "AUDIO"
+
+[node name="MasterRow" type="HBoxContainer" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=515920937]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="MasterLabel" type="Label" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/MasterRow" unique_id=614661855]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Master Volume"
+
+[node name="MasterSlider" type="HSlider" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/MasterRow" unique_id=1476469944]
+custom_minimum_size = Vector2(210, 28)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MasterValueLabel" type="Label" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/MasterRow" unique_id=1923246042]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=858375638]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="MusicLabel" type="Label" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/MusicRow" unique_id=949079946]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Music Volume"
+
+[node name="MusicSlider" type="HSlider" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/MusicRow" unique_id=1094434055]
+custom_minimum_size = Vector2(210, 28)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MusicValueLabel" type="Label" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/MusicRow" unique_id=417244518]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=766863362]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SfxLabel" type="Label" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/SfxRow" unique_id=1124281544]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "SFX Volume"
+
+[node name="SfxSlider" type="HSlider" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/SfxRow" unique_id=726061830]
+custom_minimum_size = Vector2(210, 28)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="SfxValueLabel" type="Label" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox/SfxRow" unique_id=1865119994]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "100%"
+horizontal_alignment = 2
+
+[node name="Sep1" type="HSeparator" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=1981880172]
+layout_mode = 2
+
+[node name="DisplayHeader" type="Label" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=133112991]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "DISPLAY"
+
+[node name="FullscreenCheck" type="CheckButton" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=1902405781]
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="VsyncCheck" type="CheckButton" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=1113056984]
+layout_mode = 2
+text = "VSync"
+
+[node name="Sep2" type="HSeparator" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=934595731]
+layout_mode = 2
+
+[node name="GameplayHeader" type="Label" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=2014497572]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "GAMEPLAY"
+
+[node name="AutosaveCheck" type="CheckButton" parent="CenterContainer/SettingsPanel/MainVBox/ScrollContainer/ContentVBox" unique_id=1975809375]
+layout_mode = 2
+text = "Autosave"
+
+[node name="ButtonsHBox" type="HBoxContainer" parent="CenterContainer/SettingsPanel/MainVBox" unique_id=497268743]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ResetDefaultsButton" type="Button" parent="CenterContainer/SettingsPanel/MainVBox/ButtonsHBox" unique_id=1245362841]
+custom_minimum_size = Vector2(240, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Reset to Defaults"
+
+[node name="BackButton" type="Button" parent="CenterContainer/SettingsPanel/MainVBox/ButtonsHBox" unique_id=622118217]
+custom_minimum_size = Vector2(160, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Back"

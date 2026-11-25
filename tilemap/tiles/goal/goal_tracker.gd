@@ -1,6 +1,8 @@
 extends Control
 class_name GoalTracker
 
+signal points_changed(new_points : int)
+
 const SaveManagerScript := preload("res://save_system/save_manager.gd")
 const GOALS_PER_PAGE : int = 6
 
@@ -9,7 +11,10 @@ const GOALS_PER_PAGE : int = 6
 @export var goal_item_scene : PackedScene
 @export var left_button : BaseButton
 @export var right_button : BaseButton
+@export var starting_points : int = 100
+@export var restore_points_on_delete : bool = false
 
+var points : int = 0
 var current_goal_index : int = 0
 var current_count : int = 0
 var current_page : int = 0
@@ -21,10 +26,16 @@ var unlocked_tiles : Array[String] = []
 var upgrades : Dictionary = {}
 var stats : Dictionary = {}
 
+func _enter_tree() -> void:
+	add_to_group(&"goal_tracker")
+
 func _ready() -> void:
 	assert(item_manager, "Item Manager not found! Check the export")
 	assert(goal_item_scene, "GoalItem scene not found! Check the export")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	points = starting_points
+	points_changed.emit(points)
 
 	if left_button != null:
 		left_button.focus_mode = Control.FOCUS_NONE
@@ -40,6 +51,28 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	SaveManagerScript.get_instance().call("unregister_saveable", "progression", self)
+
+func can_afford(cost : int) -> bool:
+	return cost <= 0 or points >= cost
+
+func add_points(amount : int) -> void:
+	if amount <= 0:
+		return
+	points += amount
+	points_changed.emit(points)
+
+func spend_points(cost : int) -> bool:
+	if cost <= 0:
+		return true
+	if points < cost:
+		return false
+	points -= cost
+	points_changed.emit(points)
+	return true
+
+func handle_tile_deleted(cost : int) -> void:
+	if restore_points_on_delete and cost > 0:
+		add_points(cost)
 
 func _on_left_button_pressed() -> void:
 	if current_page > 0:
@@ -144,6 +177,13 @@ func _apply_upgrades() -> void:
 func _on_goal_item_submitted(item_text : String) -> void:
 	stats["total_submitted"] = int(stats.get("total_submitted", 0)) + 1
 
+	# Award points for any completed goal matching this item
+	var completed_limit : int = mini(current_goal_index, goals.size())
+	for i : int in range(completed_limit):
+		var completed_goal : GoalRequirement = goals[i]
+		if completed_goal != null and completed_goal.goal_string == item_text:
+			add_points(completed_goal.points_per_item)
+
 	if active_goal_item == null or current_goal_index >= goals.size():
 		return
 
@@ -159,6 +199,7 @@ func _on_goal_item_submitted(item_text : String) -> void:
 		_start_next_goal()
 
 func reset_save_state() -> void:
+	points = starting_points
 	current_goal_index = 0
 	current_count = 0
 	unlocked_tiles.clear()
@@ -166,9 +207,11 @@ func reset_save_state() -> void:
 	stats.clear()
 	_apply_upgrades()
 	_rebuild_goal_ui()
+	points_changed.emit(points)
 
 func save_data() -> Dictionary:
 	return {
+		"points": points,
 		"current_goal_index": current_goal_index,
 		"current_count": current_count,
 		"unlocked_tiles": unlocked_tiles.duplicate(),
@@ -177,6 +220,7 @@ func save_data() -> Dictionary:
 	}
 
 func load_data(data : Dictionary) -> void:
+	points = int(data.get("points", starting_points))
 	current_goal_index = int(data.get("current_goal_index", 0))
 	current_count = int(data.get("current_count", 0))
 
@@ -194,3 +238,4 @@ func load_data(data : Dictionary) -> void:
 
 	_apply_upgrades()
 	_rebuild_goal_ui()
+	points_changed.emit(points)

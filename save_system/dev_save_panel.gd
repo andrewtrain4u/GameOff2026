@@ -19,6 +19,7 @@ var _status_timer : float = 0.0
 
 func _ready() -> void:
 	var save_mgr : Node = SaveManagerScript.get_instance()
+	var settings_mgr : Node = SettingsManagerScript.get_instance()
 	var current_slot : String = String(save_mgr.get("active_slot"))
 
 	if slot_selector != null:
@@ -37,12 +38,15 @@ func _ready() -> void:
 		clear_button.pressed.connect(_on_clear_pressed)
 	if autosave_check != null:
 		autosave_check.button_pressed = bool(save_mgr.get("autosave_enabled"))
+		autosave_check.text = "Autosave (%ds)" % int(float(save_mgr.get("autosave_interval_seconds")))
 		autosave_check.toggled.connect(_on_autosave_toggled)
 
 	save_mgr.connect("game_saved", _on_game_saved)
 	save_mgr.connect("game_loaded", _on_game_loaded)
 	save_mgr.connect("save_cleared", _on_save_cleared)
 	save_mgr.connect("save_failed", _on_save_failed)
+	if settings_mgr != null and not settings_mgr.is_connected("setting_changed", _on_setting_changed):
+		settings_mgr.connect("setting_changed", _on_setting_changed)
 
 	_refresh_button_states()
 
@@ -92,6 +96,14 @@ func _on_clear_pressed() -> void:
 func _on_autosave_toggled(toggled_on : bool) -> void:
 	SettingsManagerScript.get_instance().call("set_setting", "gameplay", "autosave_enabled", toggled_on)
 	_show_status("Autosave: %s" % ("ON" if toggled_on else "OFF"))
+
+func _on_setting_changed(section : String, key : String, value : Variant) -> void:
+	if section != "gameplay" or autosave_check == null:
+		return
+	if key == "autosave_enabled":
+		autosave_check.set_pressed_no_signal(bool(value))
+	elif key == "autosave_interval_seconds":
+		autosave_check.text = "Autosave (%ds)" % int(float(value))
 
 func _on_game_saved(slot_name : String) -> void:
 	_refresh_button_states()

@@ -55,7 +55,16 @@ func _initialize() -> void:
 	if _is_initialized:
 		return
 	_is_initialized = true
+	_ensure_audio_buses()
 	load_settings()
+
+func _ensure_audio_buses() -> void:
+	for bus_name : String in ["Music", "SFX"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			var new_idx : int = AudioServer.bus_count
+			AudioServer.add_bus(new_idx)
+			AudioServer.set_bus_name(new_idx, bus_name)
+			AudioServer.set_bus_send(new_idx, &"Master")
 
 func load_settings() -> Error:
 	_config.clear()
@@ -102,10 +111,13 @@ func reset_to_defaults(save_immediately : bool = true) -> void:
 	for section : String in DEFAULT_SETTINGS.keys():
 		var section_dict : Dictionary = DEFAULT_SETTINGS[section]
 		for key : String in section_dict.keys():
-			_config.set_value(section, key, section_dict[key])
-	apply_all_settings()
+			var default_val : Variant = section_dict[key]
+			_config.set_value(section, key, default_val)
+			_apply_setting(section, key, default_val)
+			setting_changed.emit(section, key, default_val)
 	if save_immediately:
 		save_settings()
+	settings_loaded.emit()
 
 func apply_all_settings() -> void:
 	for section : String in _config.get_sections():
@@ -124,6 +136,7 @@ func _apply_setting(section : String, key : String, value : Variant) -> void:
 				"sfx_volume":
 					bus_name = "SFX"
 			if not bus_name.is_empty():
+				_ensure_audio_buses()
 				var bus_idx : int = AudioServer.get_bus_index(bus_name)
 				if bus_idx != -1:
 					var linear_vol : float = clampf(float(value), 0.0, 1.0)

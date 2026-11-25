@@ -7,6 +7,7 @@ const EXPANDED_MIN_SIZE := Vector2(64.0, 48.0)
 const COMPACT_FONT_SIZE : int = 12
 const EXPANDED_FONT_SIZE : int = 18
 const FILTER_THEME : Theme = preload("res://tilemap/tiles/filter/filter_theme.tres")
+const COST := 50
 
 var filter_text : String = ""
 var line_edit : LineEdit
@@ -16,6 +17,7 @@ var _is_expanded : bool = false
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
 	super(pos, type, manager, new_tilemap, dir, flipped)
 	is_conveyor = true
+	cost = COST
 	_setup_gui()
 
 func _setup_gui() -> void:

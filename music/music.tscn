@@ -3,5 +3,7 @@
 [ext_resource type="AudioStream" uid="uid://iqo4t8qixy8w" path="res://music/Music.wav" id="1_qg8nw"]
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" unique_id=1725237077]
+process_mode = 3
 stream = ExtResource("1_qg8nw")
 autoplay = true
+bus = &"Music"

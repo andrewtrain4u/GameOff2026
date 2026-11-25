@@ -11,6 +11,8 @@ const SettingsManagerScript := preload("res://save_system/settings_manager.gd")
 
 const SAVES_DIR : String = "user://saves"
 const DEFAULT_SLOT : String = "slot_1"
+const GAME_SCENE_PATH : String = "res://main.tscn"
+const MAIN_MENU_SCENE_PATH : String = "res://game_ui/main_menu/MainMenu.tscn"
 const CURRENT_SAVE_VERSION : int = 1
 
 static var _instance : Node = null
@@ -39,12 +41,13 @@ var autosave_interval_seconds : float = 60.0:
 		autosave_interval_seconds = maxf(5.0, value)
 		_update_autosave_timer()
 
-var save_on_quit : bool = false
+var save_on_quit : bool = true
 
 var _sections : Dictionary[String, SaveSectionEntry] = {}
 var _pause_targets : Array[Node] = []
 var _autosave_timer : Timer
 var _is_initialized : bool = false
+var _pending_load_slot : String = ""
 
 static func get_instance() -> Node:
 	if _instance == null:
@@ -81,12 +84,54 @@ func _initialize() -> void:
 		settings.connect("setting_changed", _on_setting_changed)
 
 func _process(delta : float) -> void:
-	playtime_seconds += delta
+	if not _sections.is_empty():
+		playtime_seconds += delta
 
 func _notification(what : int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if (autosave_enabled or save_on_quit) and not _sections.is_empty():
 			save_game(active_slot)
+
+## Starts a fresh game in the given slot, clearing any existing save file before loading the game scene.
+func start_new_game(slot_name : String = DEFAULT_SLOT, scene_path : String = GAME_SCENE_PATH) -> Error:
+	active_slot = slot_name
+	_pending_load_slot = ""
+	clear_save(slot_name, false)
+	playtime_seconds = 0.0
+	get_tree().paused = false
+	return get_tree().change_scene_to_file(scene_path)
+
+## Loads the game scene and restores the saved state from the given slot once the scene is ready.
+func continue_game(slot_name : String = DEFAULT_SLOT, scene_path : String = GAME_SCENE_PATH) -> Error:
+	if not has_save(slot_name):
+		return ERR_FILE_NOT_FOUND
+	active_slot = slot_name
+	_pending_load_slot = slot_name
+	var tree : SceneTree = get_tree()
+	tree.paused = false
+	if not tree.scene_changed.is_connected(_on_game_scene_ready):
+		tree.scene_changed.connect(_on_game_scene_ready, CONNECT_ONE_SHOT)
+	var err : Error = tree.change_scene_to_file(scene_path)
+	if err != OK:
+		_pending_load_slot = ""
+		if tree.scene_changed.is_connected(_on_game_scene_ready):
+			tree.scene_changed.disconnect(_on_game_scene_ready)
+	return err
+
+## Saves the active game (if requested and in-world) and transitions back to the Main Menu scene.
+func return_to_main_menu(menu_scene_path : String = MAIN_MENU_SCENE_PATH, save_before_exit : bool = true) -> Error:
+	if save_before_exit and not _sections.is_empty():
+		save_game(active_slot)
+	var tree : SceneTree = get_tree()
+	tree.paused = false
+	return tree.change_scene_to_file(menu_scene_path)
+
+func _on_game_scene_ready() -> void:
+	if _pending_load_slot.is_empty():
+		return
+	var slot_to_load : String = _pending_load_slot
+	_pending_load_slot = ""
+	load_game(slot_to_load)
 
 ## Registers an object with `save_data() -> Dictionary`, `load_data(data: Dictionary) -> void`,
 ## and optional `reset_save_state() -> void`. Lower `priority` values load first.

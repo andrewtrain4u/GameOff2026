@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game_ui/dialogue/dialogue_balloon.gd" id="1_script"]
+[ext_resource type="Theme" path="res://game_ui/dialogue/dialogue_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/nodes/dialogue_label/dialogue_label.tscn" id="3_dialogue_label"]
+[ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/nodes/responses_menu/dialogue_responses_menu.gd" id="4_responses_menu"]
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Progress:position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+
+[sub_resource type="Animation" id="Animation_progress"]
+resource_name = "progress"
+loop_mode = 1
+step = 0.1
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Progress:position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0, 0, -0.25, 0, 0.2, -0.0157438, -4, -0.2, 0.0112069, 0.25, 0, -4, -0.25, 0, 0.25, 0, 0, -0.2, 0.00299701, 0.25, 0),
+"times": PackedFloat32Array(0, 0.1, 0.5, 0.6, 1)
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_progress"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"progress": SubResource("Animation_progress")
+}
+
+[node name="DialogueBalloon" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_script")
+
+[node name="Balloon" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="BottomCenterAnchor" type="VBoxContainer" parent="Balloon"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -220.0
+offset_right = 420.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="ResponsesMenu" type="VBoxContainer" parent="Balloon/BottomCenterAnchor" node_paths=PackedStringArray("response_template")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 6
+alignment = 2
+script = ExtResource("4_responses_menu")
+response_template = NodePath("ResponseTemplate")
+auto_focus_first_item = false
+
+[node name="ResponseTemplate" type="Button" parent="Balloon/BottomCenterAnchor/ResponsesMenu"]
+layout_mode = 2
+text = "Response Option"
+
+[node name="DialoguePanel" type="PanelContainer" parent="Balloon/BottomCenterAnchor"]
+custom_minimum_size = Vector2(840, 196)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="ContentHBox" type="HBoxContainer" parent="Balloon/BottomCenterAnchor/DialoguePanel"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 20
+
+[node name="TextColumn" type="VBoxContainer" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/separation = 6
+
+[node name="CharacterLabel" type="RichTextLabel" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"CharacterNameLabel"
+bbcode_enabled = true
+text = "Character"
+fit_content = true
+scroll_active = false
+
+[node name="DialogueLabel" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn" instance=ExtResource("3_dialogue_label")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+text = "Dialogue..."
+
+[node name="ProgressControl" type="Control" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn"]
+custom_minimum_size = Vector2(20, 12)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="Progress" type="Polygon2D" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn/ProgressControl"]
+unique_name_in_owner = true
+color = Color(0.870588, 0.854902, 0.827451, 1)
+polygon = PackedVector2Array(0, 0, 10, 10, 20, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn/ProgressControl"]
+libraries/ = SubResource("AnimationLibrary_progress")
+autoplay = &"progress"
+
+[node name="CharacterPortrait" type="TextureRect" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 148)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+
+[connection signal="gui_input" from="Balloon" to="." method="_on_balloon_gui_input"]
+[connection signal="response_selected" from="Balloon/BottomCenterAnchor/ResponsesMenu" to="." method="_on_responses_menu_response_selected"]

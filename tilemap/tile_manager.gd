@@ -1,11 +1,15 @@
 extends Resource
 class_name TileManager
 
+const TILES_DIR : String = "res://tilemap/tiles"
+
 var tileset : TileSet = preload("res://tilemap/tileset.tres")
 
 var active_tile : Tile = Tile.CONVEYOR
 var direction : Direction = Direction.UP
 var is_flipped : bool = false
+
+var _tile_costs : Dictionary[Tile, int] = {}
 
 enum Direction {
 	UP,
@@ -100,6 +104,46 @@ func get_ore_letter(ore_source_id : int) -> String:
 	if ore_letters.has(ore_source_id as Ore):
 		return ore_letters[ore_source_id as Ore]
 	return ""
+
+func get_tile_cost(tile : Tile) -> int:
+	if tile == Tile.AIR:
+		return 0
+	if _tile_costs.is_empty():
+		_load_tile_costs()
+	return _tile_costs.get(tile, 1)
+
+func _load_tile_costs() -> void:
+	_tile_costs.clear()
+	_scan_tile_costs_recursive(TILES_DIR)
+
+func _scan_tile_costs_recursive(dir_path : String) -> void:
+	for entry : String in ResourceLoader.list_directory(dir_path):
+		if entry.ends_with("/"):
+			_scan_tile_costs_recursive(dir_path.path_join(entry.trim_suffix("/")))
+		elif entry.ends_with(".gd"):
+			_try_register_tile_cost(dir_path.path_join(entry))
+
+func _try_register_tile_cost(path : String) -> void:
+	var res : Resource = ResourceLoader.load(path)
+	if not (res is GDScript):
+		return
+	var script : GDScript = res as GDScript
+	if not _script_extends_tracked_tile_data(script):
+		return
+	var constants : Dictionary = script.get_script_constant_map()
+	if constants.has("TILE"):
+		var tile_val : Variant = constants["TILE"]
+		if tile_val is int:
+			var tile_cost : int = int(constants.get("COST", 1))
+			_tile_costs[tile_val as Tile] = tile_cost
+
+func _script_extends_tracked_tile_data(script : GDScript) -> bool:
+	var base : Script = script.get_base_script()
+	while base != null:
+		if base.get_global_name() == &"TrackedTileData":
+			return true
+		base = base.get_base_script()
+	return false
 
 func get_tile_size(tile : Tile) -> Vector2i:
 	if not tileset:

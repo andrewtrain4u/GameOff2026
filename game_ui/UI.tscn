@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://bsw1rp7px2bas" path="res://game_ui/controls/copy.svg" id="13_e1rdm"]
 [ext_resource type="Texture2D" uid="uid://1lipbgwbrjfj" path="res://game_ui/controls/paste.svg" id="15_ueenl"]
 [ext_resource type="PackedScene" path="res://save_system/DevSavePanel.tscn" id="16_devsp"]
+[ext_resource type="PackedScene" path="res://game_ui/pause_menu/PauseMenu.tscn" id="19_pausemenu"]
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=91359172]
 
@@ -91,3 +92,5 @@ offset_left = -182.0
 offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 205.0
+
+[node name="PauseMenu" parent="." unique_id=1583920471 instance=ExtResource("19_pausemenu")]

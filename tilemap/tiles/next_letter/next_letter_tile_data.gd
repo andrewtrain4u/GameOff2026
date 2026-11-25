@@ -6,8 +6,13 @@ var input_cell : Vector2i = Vector2i(1, 2)
 var output_cell : Vector2i = Vector2i(1, -1)
 var input_item : Item
 
-const PROCESS_INTERVAL : float = 1.0
+const PROCESS_INTERVAL : float = 0.5
 var cooldown : float = PROCESS_INTERVAL
+
+const COST := 10
+func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
+	super(pos, type, manager, new_tilemap, dir, flipped)
+	cost = COST
 
 func update(delta : float) -> void:
 	if cooldown > 0.0:

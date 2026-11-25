@@ -23,6 +23,7 @@
 [ext_resource type="Texture2D" uid="uid://dwk04dsi70vyj" path="res://tilemap/tiles/goal/goal_menu_button_mirror.svg" id="21_d13ii"]
 [ext_resource type="PackedScene" uid="uid://bcaehinyjvh4n" path="res://tilemap/tiles/goal/GoalItem.tscn" id="21_gitem"]
 [ext_resource type="Texture2D" uid="uid://cjt6j0kr08ll6" path="res://tilemap/tiles/goal/goal_menu_button_hover_mirror.svg" id="22_1u8w0"]
+[ext_resource type="Script" uid="uid://drdoe812a7ty3" path="res://game_ui/points_ui.gd" id="24_1u8w0"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_074og"]
 texture = ExtResource("11_w48qg")
@@ -59,20 +60,37 @@ metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [sub_resource type="Resource" id="Resource_cegan"]
 script = ExtResource("16_greq")
-goal_string = "ale"
+goal_string = "are"
 required_amount = 50
+points_per_item = 2
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [sub_resource type="Resource" id="Resource_82xsv"]
 script = ExtResource("16_greq")
 goal_string = "ab"
-required_amount = 100
+required_amount = 50
+points_per_item = 2
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [sub_resource type="Resource" id="Resource_getpj"]
 script = ExtResource("16_greq")
 goal_string = "able"
-required_amount = 200
+required_amount = 50
+points_per_item = 3
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_d13ii"]
+script = ExtResource("16_greq")
+goal_string = "bad"
+required_amount = 50
+points_per_item = 4
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_1u8w0"]
+script = ExtResource("16_greq")
+goal_string = "label"
+required_amount = 50
+points_per_item = 5
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ostoq"]
@@ -117,13 +135,14 @@ texture = SubResource("CompressedTexture2D_kq58d")
 tile_map_data = PackedByteArray("AAAAAAAACgAAAAAAAAA=")
 tile_set = ExtResource("1_0xm2m")
 
-[node name="TileEditor" type="Node2D" parent="PlacementLayer" unique_id=397894169 node_paths=PackedStringArray("tilemap", "ore_layer", "item_manager", "particle_player")]
+[node name="TileEditor" type="Node2D" parent="PlacementLayer" unique_id=397894169 node_paths=PackedStringArray("tilemap", "ore_layer", "item_manager", "goal_tracker", "particle_player")]
 script = ExtResource("2_h2yge")
 tilemap = NodePath("..")
 ore_layer = NodePath("../../OreLayer")
 tile_manager = ExtResource("3_h2yge")
 selection_manager = ExtResource("9_selmgr")
 item_manager = NodePath("../ItemManager")
+goal_tracker = NodePath("../../Control/GridContainer")
 particle_player = NodePath("ParticlePlayer")
 
 [node name="ParticlePlayer" type="Node2D" parent="PlacementLayer/TileEditor" unique_id=1451925293 node_paths=PackedStringArray("tilemap")]
@@ -180,7 +199,7 @@ theme_override_constants/h_separation = 40
 theme_override_constants/v_separation = 4
 columns = 2
 script = ExtResource("20_gtrack")
-goals = Array[ExtResource("16_greq")]([SubResource("Resource_hg0jj"), SubResource("Resource_cegan"), SubResource("Resource_82xsv"), SubResource("Resource_getpj")])
+goals = Array[ExtResource("16_greq")]([SubResource("Resource_hg0jj"), SubResource("Resource_cegan"), SubResource("Resource_82xsv"), SubResource("Resource_getpj"), SubResource("Resource_d13ii"), SubResource("Resource_1u8w0")])
 item_manager = NodePath("../../PlacementLayer/ItemManager")
 goal_item_scene = ExtResource("21_gitem")
 left_button = NodePath("../LeftButton")
@@ -209,6 +228,23 @@ theme_override_styles/pressed = SubResource("StyleBoxTexture_a6jrf")
 theme_override_styles/hover = SubResource("StyleBoxTexture_xuqvo")
 theme_override_styles/disabled = SubResource("StyleBoxTexture_qsp4k")
 theme_override_styles/focus = SubResource("StyleBoxTexture_seu75")
+
+[node name="PointsUI" type="VBoxContainer" parent="Control" unique_id=1152424533 node_paths=PackedStringArray("points_label", "goal_tracker")]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 138.0
+offset_right = 260.0
+offset_bottom = 188.0
+mouse_filter = 2
+script = ExtResource("24_1u8w0")
+points_label = NodePath("PointsLabel")
+tile_manager = ExtResource("3_h2yge")
+selection_manager = ExtResource("9_selmgr")
+goal_tracker = NodePath("../GridContainer")
+
+[node name="PointsLabel" type="Label" parent="Control/PointsUI" unique_id=1374817451]
+layout_mode = 2
+text = "Points: 100"
 
 [connection signal="tile_placed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_placed"]
 [connection signal="tile_removed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_removed"]

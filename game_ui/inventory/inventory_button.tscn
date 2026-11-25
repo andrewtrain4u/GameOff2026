@@ -5,8 +5,17 @@
 [ext_resource type="Resource" uid="uid://cc1gsv4qq5yn3" path="res://tilemap/tile_manager.tres" id="2_6kg2u"]
 [ext_resource type="Script" uid="uid://dfq6ykp7abdna" path="res://game_ui/inventory/inventory_button.gd" id="2_y8c6r"]
 [ext_resource type="Resource" path="res://tilemap/selection_manager.tres" id="3_selmgr"]
+[ext_resource type="FontFile" uid="uid://cxg4hocu12yb7" path="res://game_ui/fonts/mister-licky-chops/misterlickychops.ttf" id="6_3al38"]
 
-[node name="Button" type="Button" unique_id=1485457443]
+[sub_resource type="LabelSettings" id="LabelSettings_k7rtb"]
+font = ExtResource("6_3al38")
+font_size = 20
+font_color = Color(0.87058824, 0.85490197, 0.827451, 1)
+outline_color = Color(0.87058824, 0.85490197, 0.827451, 1)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 1)
+
+[node name="Button" type="Button" unique_id=1485457443 node_paths=PackedStringArray("cost_label")]
 custom_minimum_size = Vector2(120, 120)
 custom_maximum_size = Vector2(300, 150)
 offset_right = 120.0
@@ -22,5 +31,24 @@ expand_icon = true
 script = ExtResource("2_y8c6r")
 tile_manager = ExtResource("2_6kg2u")
 selection_manager = ExtResource("3_selmgr")
+cost_label = NodePath("CostLabel")
+
+[node name="CostLabel" type="Label" parent="." unique_id=1928374651]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -44.0
+offset_top = -30.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "1"
+label_settings = SubResource("LabelSettings_k7rtb")
+horizontal_alignment = 2
+vertical_alignment = 2
 
 [connection signal="button_up" from="." to="." method="_on_button_up"]

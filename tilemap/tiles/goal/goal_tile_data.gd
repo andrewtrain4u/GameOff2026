@@ -13,6 +13,11 @@ const INPUT_CELLS : Array[Vector2i] = [
 	Vector2i(4, 2), Vector2i(4, 1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2),
 ]
 
+const COST := 1
+func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
+	super(pos, type, manager, new_tilemap, dir, flipped)
+	cost = COST
+
 func update(_delta : float) -> void:
 	for offset : Vector2i in INPUT_CELLS:
 		var check_cell : Vector2i = get_global_cell(offset)
