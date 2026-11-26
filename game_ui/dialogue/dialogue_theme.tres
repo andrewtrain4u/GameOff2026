@@ -1,4 +1,4 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://5myct5m36o2s"]
 
 [ext_resource type="FontFile" uid="uid://cxg4hocu12yb7" path="res://game_ui/fonts/mister-licky-chops/misterlickychops.ttf" id="1_display_font"]
 [ext_resource type="FontFile" uid="uid://dhcj2b1kth187" path="res://game_ui/fonts/interstate-2/InterstateRegular.otf" id="2_body_regular"]

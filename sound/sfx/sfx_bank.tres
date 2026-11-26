@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="SFXBank" format=3 uid="uid://c7ofe4mlomo0v"]
+
+[ext_resource type="Resource" uid="uid://ldim70q8844k" path="res://sound/sfx/place_sounds/chalk_place_sfx.tres" id="1_7dyvv"]
+[ext_resource type="Script" uid="uid://bt4jjrbalwaiu" path="res://sound/sfx/sfx_bank.gd" id="1_bank"]
+[ext_resource type="Resource" uid="uid://c5w8lluaubbct" path="res://sound/sfx/goal_sounds/dong_sfx.tres" id="2_7f5ja"]
+[ext_resource type="Resource" uid="uid://bnqyys46chmg8" path="res://sound/sfx/goal_sounds/ding_sfx.tres" id="2_jodga"]
+[ext_resource type="Script" uid="uid://c7i5gyybc702t" path="res://sound/sfx/tile_sfx_entry.gd" id="3_entry"]
+[ext_resource type="Resource" uid="uid://dd00v6v84cwmt" path="res://sound/sfx/place_sounds/chalk_place_sfx_loud.tres" id="5_7f5ja"]
+[ext_resource type="Resource" uid="uid://n7c7i731daco" path="res://sound/sfx/process_sounds/wood_hit_sfx.tres" id="6_hgqnj"]
+
+[sub_resource type="Resource" id="Resource_conveyor"]
+script = ExtResource("3_entry")
+
+[sub_resource type="Resource" id="Resource_combiner"]
+script = ExtResource("3_entry")
+tile = 2
+place_sfx = ExtResource("5_7f5ja")
+trigger_sfx = ExtResource("6_hgqnj")
+
+[sub_resource type="Resource" id="Resource_trash"]
+script = ExtResource("3_entry")
+tile = 3
+
+[sub_resource type="Resource" id="Resource_source"]
+script = ExtResource("3_entry")
+tile = 4
+trigger_sfx = ExtResource("6_hgqnj")
+
+[sub_resource type="Resource" id="Resource_tunnel_start"]
+script = ExtResource("3_entry")
+tile = 5
+
+[sub_resource type="Resource" id="Resource_next_letter"]
+script = ExtResource("3_entry")
+tile = 7
+trigger_sfx = ExtResource("6_hgqnj")
+
+[sub_resource type="Resource" id="Resource_filter"]
+script = ExtResource("3_entry")
+tile = 8
+
+[sub_resource type="Resource" id="Resource_splitter"]
+script = ExtResource("3_entry")
+tile = 9
+
+[sub_resource type="Resource" id="Resource_goal"]
+script = ExtResource("3_entry")
+tile = 10
+
+[sub_resource type="Resource" id="Resource_shift"]
+script = ExtResource("3_entry")
+tile = 11
+trigger_sfx = ExtResource("6_hgqnj")
+
+[sub_resource type="Resource" id="Resource_space"]
+script = ExtResource("3_entry")
+tile = 13
+trigger_sfx = ExtResource("6_hgqnj")
+
+[sub_resource type="Resource" id="Resource_ostoq"]
+script = ExtResource("3_entry")
+tile = 14
+place_sfx = ExtResource("5_7f5ja")
+trigger_sfx = ExtResource("6_hgqnj")
+metadata/_custom_type_script = "uid://c7i5gyybc702t"
+
+[resource]
+script = ExtResource("1_bank")
+default_place_sfx = ExtResource("1_7dyvv")
+goal_item_submitted_sfx = ExtResource("2_jodga")
+goal_completed_sfx = ExtResource("2_7f5ja")
+tile_entries = Array[ExtResource("3_entry")]([SubResource("Resource_conveyor"), SubResource("Resource_combiner"), SubResource("Resource_trash"), SubResource("Resource_source"), SubResource("Resource_tunnel_start"), SubResource("Resource_next_letter"), SubResource("Resource_filter"), SubResource("Resource_splitter"), SubResource("Resource_goal"), SubResource("Resource_shift"), SubResource("Resource_space"), SubResource("Resource_ostoq")])

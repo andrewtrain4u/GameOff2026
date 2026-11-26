@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SoundEffect" format=3 uid="uid://ldim70q8844k"]
+
+[ext_resource type="Script" uid="uid://csfix12u723v2" path="res://sound/sfx/sound_effect.gd" id="1_sfx"]
+[ext_resource type="AudioStream" uid="uid://dqo5jvpkio0l3" path="res://sound/sfx/place_sounds/chalk.mp3" id="2_chalk"]
+
+[resource]
+script = ExtResource("1_sfx")
+streams = Array[AudioStream]([ExtResource("2_chalk")])
+volume_db = 3.0
+min_pitch = 1.3
+max_pitch = 1.5
+min_interval = 0.045
+start_offset = 18.0
+max_polyphony = 6
+max_distance = 2600.0
+attenuation = 1.15
+panning_strength = 0.85

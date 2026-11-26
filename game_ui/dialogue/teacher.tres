@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DialogueCharacter" format=3 uid="uid://cj3s10xoui4ey"]
+
+[ext_resource type="Script" uid="uid://bvi24aa5anvmt" path="res://game_ui/dialogue/dialogue_character.gd" id="1_hmb8g"]
+
+[resource]
+script = ExtResource("1_hmb8g")
+character_id = "Mrs. Wordsome"
+display_name = "Mrs. Wordsome"
+metadata/_custom_type_script = "uid://bvi24aa5anvmt"

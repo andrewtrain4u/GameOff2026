@@ -1,0 +1,68 @@
+~ start
+Mrs. Wordson: 
+	Hello class! Today we will be learning our letters! I brought some Scramble tiles for us to practice with.
+Mrs. Wordson:
+	Every word you submit to the dictionary will earn you [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]
+	You can use these [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave] to buy conveyors, sources, and more which we will use to make our words.
+Mrs. Wordson: 
+	First, find the "a" rock. You can look around by holding down the middle mouse button while moving your mouse.
+	Once you find it, use left click and place a source tile on the "a" rock.
+=> END
+
+~ source_tile_placed
+Mrs. Wordson: 
+	Good job! Now to get your source producing items put a [b]conveyor[/b] in front of it to get it moving
+=> END
+
+~ conveyor_tile_placed
+Mrs. Wordson: 
+	Ok class, now we are going to need to bring this item to the dictionary. You can hold down and drag to place conveyors in a line. You could also the R key to rotate the conveyor. Give it a try!
+=> END
+
+~ first_letter_submitted
+Mrs. Wordson: 
+	See! You're getting the hang of this! Keep bringing words to the dictionary to complete the goals. Every word you submit after completing the goal will earn you [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]!
+	If you want a challenge you can try adding some more sources and conveyors to get even more [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]!
+=> END
+
+~ first_goal_completed
+Mrs. Wordson:
+	Nice! You got your first word done! Now you're earning [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]!
+Mrs. Wordson: 
+	New we need a new letter, "r". To get different letters place a source tile on a different type of rock. Look for the "r" rock and place a source tile on it, then bring the items to the dictionary with conveyors.
+=> END
+
+~ second_goal_completed
+Mrs. Wordson: 
+	Watch out though. This next word is a bit more difficult. You will need two letters. 
+	To combine two letters into one word use the [b]combiner[/b]. For your next word, al, you will need to use a combiner with an "a" input and an "r" input. 
+Mrs. Wordson: 
+	One quick hint before you go, you can use F to switch which letter comes first so something like ra becomes ar.
+=> END
+
+~ third_goal_completed
+Mrs. Wordson: 
+	Congratulations! You just got the second word done! The next word is "are". 
+Mrs. Wordson: 
+	You will need to combine three letters now. The combiner can combine a single letter or multiple. Try combining "ar" and "e" to make "are".
+=> END
+
+~ fourth_goal_completed
+Mrs. Wordson: 
+	There you go! Now you can make words as big as you want! Just keep combining all the little pieces until you spell out big words like supercalifragilisticexpialidocious.
+Mrs. Wordson: 
+	You may notice the next word, "ab" requries a letter you don't have any rocks for. To make new letters you can use the [b]next letter[/b] tile. It just has one input and turns a letter into the letter that comes after it alphabetically.
+Mrs. Wordson:
+	So to make a "b" you can just have an "a" go into a next letter tile and then out comes a "b"! Give it a try
+=> END
+
+~ fifth_goal_completed
+Mrs. Wordson: 
+	You got that one too! Nice job!
+=> END
+
+~ out_of_points
+Mrs. Wordson: 
+	Oh no! Are you out of [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]? Let me help you out there. Heres a few more you can use to get started again.
+
+=> END

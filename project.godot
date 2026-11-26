@@ -21,6 +21,7 @@ SettingsManagerAutoload="*res://save_system/settings_manager.gd"
 SaveManagerAutoload="*res://save_system/save_manager.gd"
 Music="*uid://wwxcb71kpd45"
 DialogueManager="*uid://c3rodes2l3gxb"
+SFXManagerAutoload="*res://sound/sfx/sfx_manager.gd"
 
 [dialogue_manager]
 
@@ -90,6 +91,10 @@ Paste={
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":86,"key_label":0,"unicode":118,"location":0,"echo":false,"script":null)
 ]
 }
+
+[internationalization]
+
+locale/translations_pot_files=PackedStringArray("res://game_ui/dialogue/main_dialogue.dialogue")
 
 [physics]
 

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueTrigger" format=3 uid="uid://bxwlqxc3vodmv"]
+
+[ext_resource type="Script" uid="uid://bwochiv7v1h4s" path="res://game_ui/dialogue/dialogue_trigger.gd" id="1_70kxo"]
+
+[resource]
+script = ExtResource("1_70kxo")
+event_type = 3
+start_cue = "~ source_tile_placed"
+target_tile = 4
+metadata/_custom_type_script = "uid://bwochiv7v1h4s"

@@ -14,11 +14,14 @@ font = ExtResource("4_88lpn")
 font_size = 25
 font_color = Color(0, 0, 0, 1)
 
-[node name="Item" type="Node2D" unique_id=1333408316 node_paths=PackedStringArray("label")]
+[node name="Item" type="Node2D" unique_id=1333408316 node_paths=PackedStringArray("visual", "label")]
 script = ExtResource("1_item")
-label = NodePath("Label")
+visual = NodePath("Visual")
+label = NodePath("Visual/Label")
 
-[node name="Label" type="Label" parent="." unique_id=1147443155]
+[node name="Visual" type="Node2D" parent="." unique_id=1894025711]
+
+[node name="Label" type="Label" parent="Visual" unique_id=1147443155]
 custom_minimum_size = Vector2(0, 38)
 anchors_preset = 8
 anchor_left = 0.5

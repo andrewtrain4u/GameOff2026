@@ -25,5 +25,6 @@ func update(_delta : float) -> void:
 		var check_cell : Vector2i = cell_pos + direction * i
 		var target_tile : TrackedTileData = item_manager.tracked_tiles.get(check_cell)
 		if target_tile and target_tile.tile_type == TileManager.Tile.TUNNEL_END and target_tile.direction == direction:
-			item_manager.teleport_item(item, check_cell)
+			if item_manager.teleport_item(item, check_cell):
+				play_trigger_sfx()
 			return

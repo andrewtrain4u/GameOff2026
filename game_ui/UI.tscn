@@ -33,7 +33,7 @@ button_scene = ExtResource("1_nps4n")
 movement_hbox = NodePath("Movement")
 movement_tiles = Array[int]([1, 5, 6, 8, 9])
 processing_hbox = NodePath("Processing")
-processing_tiles = Array[int]([2, 3, 4, 7, 11, 13])
+processing_tiles = Array[int]([2, 3, 4, 7, 11, 13, 14])
 
 [node name="Movement" type="HBoxContainer" parent="Inventory" unique_id=177986910]
 visible = false

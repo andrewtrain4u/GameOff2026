@@ -26,3 +26,4 @@ func on_item_routed(_item : Item, chosen_dir : Vector2i) -> void:
 	var preferred_dir : Vector2i = right_dir if go_right else direction
 	if chosen_dir == preferred_dir:
 		go_right = not go_right
+	play_trigger_sfx(cell_pos)

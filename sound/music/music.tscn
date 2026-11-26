@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://wwxcb71kpd45"]
+
+[ext_resource type="AudioStream" uid="uid://iqo4t8qixy8w" path="res://sound/music/music.wav" id="1_co2us"]
+[ext_resource type="AudioStream" uid="uid://b113b25rfosat" path="res://sound/sfx/goal_sounds/ding.mp3" id="2_xno57"]
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" unique_id=1725237077]
+process_mode = 3
+stream = ExtResource("1_co2us")
+volume_db = -5.0
+autoplay = true
+bus = &"Music"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1542976064]
+stream = ExtResource("2_xno57")
+volume_db = 6.0
+pitch_scale = 0.2

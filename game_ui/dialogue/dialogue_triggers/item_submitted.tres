@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueTrigger" format=3 uid="uid://bgot7vwobqcd0"]
+
+[ext_resource type="Script" uid="uid://bwochiv7v1h4s" path="res://game_ui/dialogue/dialogue_trigger.gd" id="1_nid1h"]
+
+[resource]
+script = ExtResource("1_nid1h")
+event_type = 5
+start_cue = "~ first_letter_submitted"
+target_item_text = "a"
+metadata/_custom_type_script = "uid://bwochiv7v1h4s"

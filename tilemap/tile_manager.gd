@@ -9,7 +9,9 @@ var active_tile : Tile = Tile.CONVEYOR
 var direction : Direction = Direction.UP
 var is_flipped : bool = false
 
+var _metadata_loaded : bool = false
 var _tile_costs : Dictionary[Tile, int] = {}
+var _tile_input_ports : Dictionary[Tile, Dictionary] = {}
 
 enum Direction {
 	UP,
@@ -20,7 +22,6 @@ enum Direction {
 
 enum Tile {
 	AIR,
-	
 	CONVEYOR,
 	COMBINER,
 	TRASH,
@@ -34,6 +35,7 @@ enum Tile {
 	SHIFT,
 	CONVEYOR_CORNER,
 	SPACE,
+	DIVIDER,
 }
 
 enum Ore {
@@ -83,6 +85,33 @@ func get_direction_from_vector(vec : Vector2i) -> Direction:
 func is_conveyor_tile(tile : Tile) -> bool:
 	return tile == Tile.CONVEYOR or tile == Tile.CONVEYOR_CORNER
 
+func is_belt_tile(tile : Tile) -> bool:
+	return (
+		tile == Tile.CONVEYOR
+		or tile == Tile.CONVEYOR_CORNER
+		or tile == Tile.FILTER
+		or tile == Tile.SPLITTER
+		or tile == Tile.TUNNEL_START
+		or tile == Tile.TUNNEL_END
+	)
+
+func transform_relative_cell(origin : Vector2i, relative_cell : Vector2i, dir_vec : Vector2i, flipped : bool = false) -> Vector2i:
+	var local_cell : Vector2i = relative_cell
+	if flipped:
+		local_cell.x = -local_cell.x
+	
+	var rotated_offset : Vector2i
+	match dir_vec:
+		Vector2i.RIGHT:
+			rotated_offset = Vector2i(-local_cell.y, local_cell.x)
+		Vector2i.DOWN:
+			rotated_offset = Vector2i(-local_cell.x, -local_cell.y)
+		Vector2i.LEFT:
+			rotated_offset = Vector2i(local_cell.y, -local_cell.x)
+		_:
+			rotated_offset = local_cell
+	return origin + rotated_offset
+
 func get_direction_transform(dir : Direction = direction, flipped : bool = is_flipped) -> int:
 	if flipped:
 		return flipped_direction_transforms[dir]
@@ -108,22 +137,45 @@ func get_ore_letter(ore_source_id : int) -> String:
 func get_tile_cost(tile : Tile) -> int:
 	if tile == Tile.AIR:
 		return 0
-	if _tile_costs.is_empty():
-		_load_tile_costs()
+	if not _metadata_loaded:
+		_load_tile_metadata()
 	return _tile_costs.get(tile, 1)
 
-func _load_tile_costs() -> void:
-	_tile_costs.clear()
-	_scan_tile_costs_recursive(TILES_DIR)
+func get_tile_input_ports(tile : Tile) -> Dictionary:
+	if tile == Tile.AIR:
+		return {}
+	if not _metadata_loaded:
+		_load_tile_metadata()
+	return _tile_input_ports.get(tile, {})
 
-func _scan_tile_costs_recursive(dir_path : String) -> void:
+func get_global_tile_input_ports(tile : Tile, origin : Vector2i, dir : Direction, flipped : bool = false) -> Dictionary[Vector2i, Vector2i]:
+	var result : Dictionary[Vector2i, Vector2i] = {}
+	var local_ports : Dictionary = get_tile_input_ports(tile)
+	if local_ports.is_empty():
+		return result
+	var dir_vec : Vector2i = get_direction_vector(dir)
+	for from_rel : Variant in local_ports.keys():
+		var port_rel : Variant = local_ports[from_rel]
+		if from_rel is Vector2i and port_rel is Vector2i:
+			var global_from : Vector2i = transform_relative_cell(origin, from_rel as Vector2i, dir_vec, flipped)
+			var global_port : Vector2i = transform_relative_cell(origin, port_rel as Vector2i, dir_vec, flipped)
+			result[global_from] = global_port
+	return result
+
+func _load_tile_metadata() -> void:
+	_tile_costs.clear()
+	_tile_input_ports.clear()
+	_scan_tile_metadata_recursive(TILES_DIR)
+	_metadata_loaded = true
+
+func _scan_tile_metadata_recursive(dir_path : String) -> void:
 	for entry : String in ResourceLoader.list_directory(dir_path):
 		if entry.ends_with("/"):
-			_scan_tile_costs_recursive(dir_path.path_join(entry.trim_suffix("/")))
+			_scan_tile_metadata_recursive(dir_path.path_join(entry.trim_suffix("/")))
 		elif entry.ends_with(".gd"):
-			_try_register_tile_cost(dir_path.path_join(entry))
+			_try_register_tile_metadata(dir_path.path_join(entry))
 
-func _try_register_tile_cost(path : String) -> void:
+func _try_register_tile_metadata(path : String) -> void:
 	var res : Resource = ResourceLoader.load(path)
 	if not (res is GDScript):
 		return
@@ -134,8 +186,12 @@ func _try_register_tile_cost(path : String) -> void:
 	if constants.has("TILE"):
 		var tile_val : Variant = constants["TILE"]
 		if tile_val is int:
+			var tile_enum : Tile = tile_val as Tile
 			var tile_cost : int = int(constants.get("COST", 1))
-			_tile_costs[tile_val as Tile] = tile_cost
+			_tile_costs[tile_enum] = tile_cost
+			var input_ports_val : Variant = constants.get("INPUT_PORTS", {})
+			if input_ports_val is Dictionary and not (input_ports_val as Dictionary).is_empty():
+				_tile_input_ports[tile_enum] = input_ports_val as Dictionary
 
 func _script_extends_tracked_tile_data(script : GDScript) -> bool:
 	var base : Script = script.get_base_script()

@@ -9,11 +9,24 @@ const SerializationUtilsScript := preload("res://save_system/serialization_utils
 
 var _initial_position : Vector2 = Vector2.ZERO
 var _initial_zoom : Vector2 = Vector2(0.4, 0.4)
+var _audio_listener : AudioListener2D = null
 
 func _ready() -> void:
 	_initial_position = position
 	_initial_zoom = zoom
+	_setup_audio_listener()
 	SaveManagerScript.get_instance().call("register_saveable", "camera", self, 40)
+
+func _setup_audio_listener() -> void:
+	for child : Node in get_children():
+		if child is AudioListener2D:
+			_audio_listener = child as AudioListener2D
+			break
+	if _audio_listener == null:
+		_audio_listener = AudioListener2D.new()
+		_audio_listener.name = "AudioListener2D"
+		add_child(_audio_listener)
+	_audio_listener.make_current()
 
 func _exit_tree() -> void:
 	SaveManagerScript.get_instance().call("unregister_saveable", "camera", self)

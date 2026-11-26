@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueTrigger" format=3 uid="uid://k8qhy5rifu0v"]
+
+[ext_resource type="Script" uid="uid://bwochiv7v1h4s" path="res://game_ui/dialogue/dialogue_trigger.gd" id="1_v611b"]
+
+[resource]
+script = ExtResource("1_v611b")
+event_type = 1
+start_cue = "~ fourth_goal_completed"
+target_goal_index = 3
+metadata/_custom_type_script = "uid://bwochiv7v1h4s"

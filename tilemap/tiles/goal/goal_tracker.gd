@@ -2,12 +2,15 @@ extends Control
 class_name GoalTracker
 
 signal points_changed(new_points : int)
+signal goal_completed(goal_index : int, goal : GoalRequirement)
+signal all_goals_completed()
 
 const SaveManagerScript := preload("res://save_system/save_manager.gd")
 const GOALS_PER_PAGE : int = 6
 
 @export var goals : Array[GoalRequirement] = []
 @export var item_manager : ItemManager
+@export var dialogue_trigger_manager : DialogueTriggerManager
 @export var goal_item_scene : PackedScene
 @export var left_button : BaseButton
 @export var right_button : BaseButton
@@ -32,10 +35,12 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	assert(item_manager, "Item Manager not found! Check the export")
 	assert(goal_item_scene, "GoalItem scene not found! Check the export")
+	assert(dialogue_trigger_manager, "DialogueTriggerManager not found! Check the export")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	points = starting_points
 	points_changed.emit(points)
+	points_changed.connect(_on_points_changed)
 
 	if left_button != null:
 		left_button.focus_mode = Control.FOCUS_NONE
@@ -195,8 +200,15 @@ func _on_goal_item_submitted(item_text : String) -> void:
 	active_goal_item.set_progress(current_count)
 
 	if current_count >= active_goal.required_amount:
+		var completed_index : int = current_goal_index
 		current_goal_index += 1
 		_start_next_goal()
+		goal_completed.emit(completed_index, active_goal)
+		if active_goal_item == null and current_goal_index >= goals.size():
+			SFXManager.play_all_goals_completed()
+			all_goals_completed.emit()
+		else:
+			SFXManager.play_goal_completed()
 
 func reset_save_state() -> void:
 	points = starting_points
@@ -239,3 +251,7 @@ func load_data(data : Dictionary) -> void:
 	_apply_upgrades()
 	_rebuild_goal_ui()
 	points_changed.emit(points)
+
+func _on_points_changed(new_points : int) -> void:
+	if new_points <= 0:
+		dialogue_trigger_manager.trigger_custom_event("out_of_points")

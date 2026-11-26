@@ -80,6 +80,9 @@ func get_output_direction(item : Item) -> Vector2i:
 		return direction
 	return get_global_cell(Vector2i.RIGHT) - cell_pos
 
+func on_item_routed(_item : Item, _chosen_dir : Vector2i) -> void:
+	play_trigger_sfx(cell_pos)
+
 func update(_delta : float) -> void:
 	if not is_instance_valid(line_edit):
 		return

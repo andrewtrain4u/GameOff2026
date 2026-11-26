@@ -8,6 +8,8 @@ const SaveManagerScript := preload("res://save_system/save_manager.gd")
 const SerializationUtilsScript := preload("res://save_system/serialization_utils.gd")
 const TILES_DIR : String = "res://tilemap/tiles"
 const MAX_FRAME_DELTA : float = 0.5
+const PORT_SLIDE_FRACTION : float = 0.45
+const TUNNEL_SLIDE_FRACTION : float = 0.3
 const MERGE_OFFSETS : Array[Vector2i] = [
 	Vector2i.UP,
 	Vector2i.RIGHT,
@@ -24,6 +26,7 @@ const MERGE_OFFSETS : Array[Vector2i] = [
 
 var active_items : Array[Item] = []
 var unused_items : Array[Item] = []
+var _consuming_items : Array[Item] = []
 ## Maps each item's claimed cell (target_cell when moving, cell_pos when stationary) to that Item.
 var occupied_cells : Dictionary[Vector2i, Item] = {}
 ## Maps source cell_pos to the Item currently departing it while moving toward target_cell.
@@ -71,15 +74,18 @@ func _process(delta : float) -> void:
 			tile_data.update(remaining_time)
 		return
 
-	var cell_px : float = 64.0
-	if tilemap.tile_set != null:
-		cell_px = float(mini(tilemap.tile_set.tile_size.x, tilemap.tile_set.tile_size.y))
+	var cell_px : float = _get_cell_pixel_size()
 	var max_step_delta : float = maxf(1.0, cell_px * 0.5) / move_speed
 
 	while remaining_time > 0.0:
 		var step_delta : float = minf(remaining_time, max_step_delta)
 		remaining_time -= step_delta
 		_step_simulation(step_delta)
+
+func _get_cell_pixel_size() -> float:
+	if tilemap != null and tilemap.tile_set != null:
+		return float(mini(tilemap.tile_set.tile_size.x, tilemap.tile_set.tile_size.y))
+	return 64.0
 
 func _step_simulation(step_delta : float) -> void:
 	_current_step_budget = move_speed * step_delta
@@ -348,6 +354,36 @@ func get_settled_item_at(cell_pos : Vector2i) -> Item:
 		return item
 	return null
 
+func get_directed_settled_item(from_cell : Vector2i, into_cell : Vector2i) -> Item:
+	var item : Item = get_settled_item_at(from_cell)
+	if item == null:
+		return null
+	var from_tile : TrackedTileData = tracked_tiles.get(from_cell)
+	if from_tile == null or not from_tile.is_conveyor:
+		return null
+	var out_dirs : Array[Vector2i] = from_tile.get_output_directions(item)
+	if out_dirs.is_empty():
+		return null
+	var wanted_dir : Vector2i = into_cell - from_cell
+	if out_dirs[0] == wanted_dir:
+		return item
+	if not _is_conveyor_cell_open(from_cell + out_dirs[0]):
+		for i : int in range(1, out_dirs.size()):
+			if out_dirs[i] == wanted_dir:
+				return item
+	return null
+
+func consume_settled_item(item : Item, into_cell : Vector2i) -> void:
+	if item == null:
+		return
+	var from_cell : Vector2i = item.cell_pos
+	var from_tile : TrackedTileData = tracked_tiles.get(from_cell)
+	if from_tile != null:
+		from_tile.on_item_routed(item, into_cell - from_cell)
+
+	var slide_offset : Vector2 = (tilemap.map_to_local(into_cell) - item.position) * PORT_SLIDE_FRACTION
+	_consume_item_visually(item, slide_offset)
+
 func can_spawn_item_at(cell_pos : Vector2i) -> bool:
 	if occupied_cells.has(cell_pos) or departing_cells.has(cell_pos):
 		return false
@@ -357,24 +393,46 @@ func can_spawn_item_at(cell_pos : Vector2i) -> bool:
 func teleport_item(item : Item, dest_cell : Vector2i) -> bool:
 	if item == null or item.is_moving or not can_spawn_item_at(dest_cell):
 		return false
-	if occupied_cells.get(item.cell_pos) == item:
-		occupied_cells.erase(item.cell_pos)
+
+	var entry_cell : Vector2i = item.cell_pos
+	var entry_tile : TrackedTileData = tracked_tiles.get(entry_cell)
+	var travel_dir : Vector2 = Vector2(entry_tile.direction) if entry_tile != null else Vector2(dest_cell - entry_cell).normalized()
+	var slide_vec : Vector2 = travel_dir * (_get_cell_pixel_size() * TUNNEL_SLIDE_FRACTION)
+
+	# Spawn a purely visual proxy at the tunnel entrance so throughput to dest_cell is instant.
+	_spawn_consume_proxy(item.text, item.position, slide_vec)
+
+	if occupied_cells.get(entry_cell) == item:
+		occupied_cells.erase(entry_cell)
 	occupied_cells[dest_cell] = item
 	item.cell_pos = dest_cell
 	item.target_cell = dest_cell
 	item.position = tilemap.map_to_local(dest_cell)
+	item.play_spawn_animation(-slide_vec)
 	return true
+
+func _spawn_consume_proxy(item_text : String, world_pos : Vector2, slide_offset : Vector2) -> void:
+	var proxy : Item = _acquire_item_instance()
+	proxy.text = item_text
+	proxy.is_moving = false
+	proxy.remaining_move = 0.0
+	proxy.position = world_pos
+	proxy.reset_visuals()
+	_consuming_items.append(proxy)
+	proxy.play_consume_animation(slide_offset, _on_consume_animation_finished.bind(proxy))
 
 func _acquire_item_instance() -> Item:
 	if not unused_items.is_empty():
 		var pooled_item : Item = unused_items.pop_back()
 		pooled_item.visible = true
+		pooled_item.reset_visuals()
 		return pooled_item
 	var inst : Item = item_scene.instantiate() as Item
 	add_child(inst)
+	inst.reset_visuals()
 	return inst
 
-func create_new_item(cell_pos : Vector2i, initial_string : String) -> Item:
+func create_new_item(cell_pos : Vector2i, initial_string : String, from_port_cell : Variant = null) -> Item:
 	if not can_spawn_item_at(cell_pos):
 		return null
 	
@@ -384,13 +442,19 @@ func create_new_item(cell_pos : Vector2i, initial_string : String) -> Item:
 	new_item.target_cell = cell_pos
 	new_item.is_moving = false
 	new_item.remaining_move = _current_step_budget
-	new_item.position = tilemap.map_to_local(cell_pos)
+	var spawn_pos : Vector2 = tilemap.map_to_local(cell_pos)
+	new_item.position = spawn_pos
+
+	var from_offset : Vector2 = Vector2.ZERO
+	if from_port_cell is Vector2i:
+		from_offset = (tilemap.map_to_local(from_port_cell as Vector2i) - spawn_pos) * PORT_SLIDE_FRACTION
+	new_item.play_spawn_animation(from_offset)
 	
 	active_items.append(new_item)
 	occupied_cells[cell_pos] = new_item
 	return new_item
 
-func remove_item(item : Item) -> void:
+func _detach_item_from_simulation(item : Item) -> void:
 	var index : int = active_items.find(item)
 	if index != -1:
 		active_items.remove_at(index)
@@ -404,16 +468,46 @@ func remove_item(item : Item) -> void:
 	
 	item.is_moving = false
 	item.remaining_move = 0.0
-	
+
+func _return_item_to_pool(item : Item) -> void:
+	item.reset_visuals()
 	if unused_items.size() < max_pool_size:
 		item.visible = false
-		unused_items.append(item)
+		if not unused_items.has(item):
+			unused_items.append(item)
 	else:
 		item.queue_free()
+
+func _consume_item_visually(item : Item, slide_offset : Vector2) -> void:
+	_detach_item_from_simulation(item)
+	if not _consuming_items.has(item):
+		_consuming_items.append(item)
+	item.play_consume_animation(slide_offset, _on_consume_animation_finished.bind(item))
+
+func _on_consume_animation_finished(item : Item) -> void:
+	if not is_instance_valid(item):
+		return
+	var idx : int = _consuming_items.find(item)
+	if idx == -1:
+		return
+	_consuming_items.remove_at(idx)
+	_return_item_to_pool(item)
+
+func remove_item(item : Item) -> void:
+	_detach_item_from_simulation(item)
+	var consuming_idx : int = _consuming_items.find(item)
+	if consuming_idx != -1:
+		_consuming_items.remove_at(consuming_idx)
+	_return_item_to_pool(item)
 
 func clear_all_items() -> void:
 	for i : int in range(active_items.size() - 1, -1, -1):
 		remove_item(active_items[i])
+	for i : int in range(_consuming_items.size() - 1, -1, -1):
+		var consuming_item : Item = _consuming_items[i]
+		_consuming_items.remove_at(i)
+		if is_instance_valid(consuming_item):
+			_return_item_to_pool(consuming_item)
 	occupied_cells.clear()
 	departing_cells.clear()
 	_merge_turn.clear()

@@ -52,7 +52,7 @@ func _refresh_menu_state() -> void:
 	var save_exists : bool = bool(save_mgr.call("has_save", SaveManagerScript.DEFAULT_SLOT))
 
 	if continue_button != null:
-		continue_button.disabled = not save_exists
+		continue_button.visible = save_exists
 		if save_exists:
 			continue_button.grab_focus()
 		elif new_game_button != null:

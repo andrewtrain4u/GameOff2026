@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueTrigger" format=3 uid="uid://dqgqm26egq8ce"]
+
+[ext_resource type="Script" uid="uid://bwochiv7v1h4s" path="res://game_ui/dialogue/dialogue_trigger.gd" id="1_m33jt"]
+
+[resource]
+script = ExtResource("1_m33jt")
+event_type = 7
+start_cue = "~ out_of_points"
+custom_event_name = "out_of_points"
+metadata/_custom_type_script = "uid://bwochiv7v1h4s"

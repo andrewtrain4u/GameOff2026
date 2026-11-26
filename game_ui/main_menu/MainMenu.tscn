@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://sk3eimbsm64w" path="res://game_ui/main_menu/main_menu_theme.tres" id="1_theme"]
 [ext_resource type="Script" uid="uid://cwbtd5xktkyqw" path="res://game_ui/main_menu/main_menu.gd" id="2_script"]
-[ext_resource type="PackedScene" path="res://game_ui/settings_menu/SettingsMenu.tscn" id="3_settings"]
+[ext_resource type="PackedScene" uid="uid://bf0gv68ef102a" path="res://game_ui/settings_menu/SettingsMenu.tscn" id="3_settings"]
 
 [node name="MainMenu" type="Control" unique_id=279635051 node_paths=PackedStringArray("continue_button", "new_game_button", "settings_button", "quit_button", "confirm_overlay", "confirm_yes_button", "confirm_cancel_button", "settings_menu")]
 layout_mode = 3
@@ -51,7 +51,8 @@ theme_override_constants/separation = 42
 [node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/MenuVBox" unique_id=103873859]
 layout_mode = 2
 theme_override_font_sizes/font_size = 72
-text = "GAME OFF 2026"
+text = "Mrs. Wordson's
+Grammer School"
 horizontal_alignment = 1
 
 [node name="ButtonsVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MenuVBox" unique_id=2046265389]

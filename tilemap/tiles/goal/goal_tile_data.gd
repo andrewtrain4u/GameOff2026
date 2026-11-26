@@ -2,16 +2,36 @@ extends TrackedTileData
 class_name GoalTileData
 
 const TILE : TileManager.Tile = TileManager.Tile.GOAL
-const INPUT_CELLS : Array[Vector2i] = [
-	# Top edge (7 cells)
-	Vector2i(-3, -3), Vector2i(-2, -3), Vector2i(-1, -3), Vector2i(0, -3), Vector2i(1, -3), Vector2i(2, -3), Vector2i(3, -3),
-	# Bottom edge (7 cells)
-	Vector2i(-3, 3), Vector2i(-2, 3), Vector2i(-1, 3), Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3),
-	# Left edge (5 cells)
-	Vector2i(-4, 2), Vector2i(-4, 1), Vector2i(-4, 0), Vector2i(-4, 1), Vector2i(-4, 2),
-	# Right edge (5 cells)
-	Vector2i(4, 2), Vector2i(4, 1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2),
-]
+const INPUT_PORTS : Dictionary[Vector2i, Vector2i] = {
+	# Top edge (7 cells, pointing DOWN into y = -2)
+	Vector2i(-3, -3): Vector2i(-3, -2),
+	Vector2i(-2, -3): Vector2i(-2, -2),
+	Vector2i(-1, -3): Vector2i(-1, -2),
+	Vector2i(0, -3): Vector2i(0, -2),
+	Vector2i(1, -3): Vector2i(1, -2),
+	Vector2i(2, -3): Vector2i(2, -2),
+	Vector2i(3, -3): Vector2i(3, -2),
+	# Bottom edge (7 cells, pointing UP into y = 2)
+	Vector2i(-3, 3): Vector2i(-3, 2),
+	Vector2i(-2, 3): Vector2i(-2, 2),
+	Vector2i(-1, 3): Vector2i(-1, 2),
+	Vector2i(0, 3): Vector2i(0, 2),
+	Vector2i(1, 3): Vector2i(1, 2),
+	Vector2i(2, 3): Vector2i(2, 2),
+	Vector2i(3, 3): Vector2i(3, 2),
+	# Left edge (5 cells, pointing RIGHT into x = -3)
+	Vector2i(-4, 2): Vector2i(-3, 2),
+	Vector2i(-4, 1): Vector2i(-3, 1),
+	Vector2i(-4, 0): Vector2i(-3, 0),
+	Vector2i(-4, -1): Vector2i(-3, -1),
+	Vector2i(-4, -2): Vector2i(-3, -2),
+	# Right edge (5 cells, pointing LEFT into x = 3)
+	Vector2i(4, 2): Vector2i(3, 2),
+	Vector2i(4, 1): Vector2i(3, 1),
+	Vector2i(4, 0): Vector2i(3, 0),
+	Vector2i(4, -1): Vector2i(3, -1),
+	Vector2i(4, -2): Vector2i(3, -2),
+}
 
 const COST := 1
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
@@ -19,10 +39,11 @@ func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_t
 	cost = COST
 
 func update(_delta : float) -> void:
-	for offset : Vector2i in INPUT_CELLS:
-		var check_cell : Vector2i = get_global_cell(offset)
-		var input : Item = item_manager.get_settled_item_at(check_cell)
+	for from_offset : Vector2i in INPUT_PORTS.keys():
+		var port_offset : Vector2i = INPUT_PORTS[from_offset]
+		var input : Item = get_directed_input_item(from_offset, port_offset)
 		if input != null:
 			var item_text : String = input.text
-			item_manager.remove_item(input)
+			consume_directed_input_item(input, port_offset)
+			play_trigger_sfx(get_global_cell(port_offset))
 			item_manager.submit_goal_item(item_text)

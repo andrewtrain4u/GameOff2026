@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SoundEffect" format=3 uid="uid://n7c7i731daco"]
+
+[ext_resource type="Script" uid="uid://csfix12u723v2" path="res://sound/sfx/sound_effect.gd" id="1_ous5y"]
+[ext_resource type="AudioStream" uid="uid://5wun2fgdc435" path="res://sound/sfx/process_sounds/wood_hit.mp3" id="2_ous5y"]
+
+[resource]
+script = ExtResource("1_ous5y")
+streams = Array[AudioStream]([ExtResource("2_ous5y")])
+volume_db = -10.0
+min_pitch = 2.8000000000000003
+max_pitch = 3.2
+min_interval = 0.045
+start_offset = 0.72
+max_polyphony = 10
+max_distance = 2600.0
+attenuation = 1.15
+panning_strength = 0.85

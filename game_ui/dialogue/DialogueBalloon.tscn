@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d1jipy6by7s0e"]
 
-[ext_resource type="Script" path="res://game_ui/dialogue/dialogue_balloon.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://da0flgv0a5jkk" path="res://game_ui/dialogue/dialogue_balloon.gd" id="1_script"]
 [ext_resource type="Theme" path="res://game_ui/dialogue/dialogue_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/nodes/dialogue_label/dialogue_label.tscn" id="3_dialogue_label"]
 [ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/nodes/responses_menu/dialogue_responses_menu.gd" id="4_responses_menu"]
@@ -41,11 +41,11 @@ _data = {
 &"progress": SubResource("Animation_progress")
 }
 
-[node name="DialogueBalloon" type="CanvasLayer"]
+[node name="DialogueBalloon" type="CanvasLayer" unique_id=1034430457]
 layer = 100
 script = ExtResource("1_script")
 
-[node name="Balloon" type="Control" parent="."]
+[node name="Balloon" type="Control" parent="." unique_id=407682902]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
@@ -55,7 +55,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 
-[node name="BottomCenterAnchor" type="VBoxContainer" parent="Balloon"]
+[node name="BottomCenterAnchor" type="VBoxContainer" parent="Balloon" unique_id=1534529090]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -72,7 +72,7 @@ mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 2
 
-[node name="ResponsesMenu" type="VBoxContainer" parent="Balloon/BottomCenterAnchor" node_paths=PackedStringArray("response_template")]
+[node name="ResponsesMenu" type="VBoxContainer" parent="Balloon/BottomCenterAnchor" unique_id=783722420 node_paths=PackedStringArray("response_template")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
@@ -83,27 +83,25 @@ script = ExtResource("4_responses_menu")
 response_template = NodePath("ResponseTemplate")
 auto_focus_first_item = false
 
-[node name="ResponseTemplate" type="Button" parent="Balloon/BottomCenterAnchor/ResponsesMenu"]
+[node name="ResponseTemplate" type="Button" parent="Balloon/BottomCenterAnchor/ResponsesMenu" unique_id=1978152319]
 layout_mode = 2
 text = "Response Option"
 
-[node name="DialoguePanel" type="PanelContainer" parent="Balloon/BottomCenterAnchor"]
+[node name="DialoguePanel" type="PanelContainer" parent="Balloon/BottomCenterAnchor" unique_id=750937526]
 custom_minimum_size = Vector2(840, 196)
 layout_mode = 2
 mouse_filter = 1
 
-[node name="ContentHBox" type="HBoxContainer" parent="Balloon/BottomCenterAnchor/DialoguePanel"]
+[node name="ContentHBox" type="HBoxContainer" parent="Balloon/BottomCenterAnchor/DialoguePanel" unique_id=198906157]
 layout_mode = 2
-mouse_filter = 1
 theme_override_constants/separation = 20
 
-[node name="TextColumn" type="VBoxContainer" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox"]
+[node name="TextColumn" type="VBoxContainer" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox" unique_id=949864828]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 1
 theme_override_constants/separation = 6
 
-[node name="CharacterLabel" type="RichTextLabel" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn"]
+[node name="CharacterLabel" type="RichTextLabel" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn" unique_id=188670671]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
@@ -113,38 +111,37 @@ text = "Character"
 fit_content = true
 scroll_active = false
 
-[node name="DialogueLabel" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn" instance=ExtResource("3_dialogue_label")]
+[node name="DialogueLabel" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn" unique_id=136671666 instance=ExtResource("3_dialogue_label")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 text = "Dialogue..."
 
-[node name="ProgressControl" type="Control" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn"]
+[node name="ProgressControl" type="Control" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn" unique_id=11278109]
 custom_minimum_size = Vector2(20, 12)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
 
-[node name="Progress" type="Polygon2D" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn/ProgressControl"]
+[node name="Progress" type="Polygon2D" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn/ProgressControl" unique_id=914111200]
 unique_name_in_owner = true
 color = Color(0.870588, 0.854902, 0.827451, 1)
 polygon = PackedVector2Array(0, 0, 10, 10, 20, 0)
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn/ProgressControl"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox/TextColumn/ProgressControl" unique_id=722021816]
 libraries/ = SubResource("AnimationLibrary_progress")
 autoplay = &"progress"
 
-[node name="CharacterPortrait" type="TextureRect" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox"]
+[node name="CharacterPortrait" type="TextureRect" parent="Balloon/BottomCenterAnchor/DialoguePanel/ContentHBox" unique_id=1244568618]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(148, 148)
 layout_mode = 2
 size_flags_vertical = 4
-mouse_filter = 1
 expand_mode = 1
 stretch_mode = 5
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1038011355]
 unique_name_in_owner = true
 
 [connection signal="gui_input" from="Balloon" to="." method="_on_balloon_gui_input"]

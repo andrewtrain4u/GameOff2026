@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://hi73kiospfgr"
+path="res://.godot/imported/main_dialogue.dialogue-63326fc819250b5aac4fcc72b7d5fdab.tres"
+
+[deps]
+
+source_file="res://game_ui/dialogue/main_dialogue.dialogue"
+dest_files=["res://.godot/imported/main_dialogue.dialogue-63326fc819250b5aac4fcc72b7d5fdab.tres"]
+
+[params]
+
+defaults=true

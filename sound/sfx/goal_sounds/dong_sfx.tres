@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundEffect" format=3 uid="uid://c5w8lluaubbct"]
+
+[ext_resource type="Script" uid="uid://csfix12u723v2" path="res://sound/sfx/sound_effect.gd" id="1_lji5i"]
+[ext_resource type="AudioStream" uid="uid://b113b25rfosat" path="res://sound/sfx/goal_sounds/ding.mp3" id="2_bb8qc"]
+
+[resource]
+script = ExtResource("1_lji5i")
+streams = Array[AudioStream]([ExtResource("2_bb8qc")])
+volume_db = 6.0
+min_pitch = 0.18
+max_pitch = 0.2
+max_polyphony = 32
+max_distance = 2600.0
+attenuation = 1.15
+panning_strength = 0.85

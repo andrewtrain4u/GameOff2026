@@ -2,7 +2,12 @@ extends TrackedTileData
 class_name TrashTileData
 
 const TILE : TileManager.Tile = TileManager.Tile.TRASH
-const INPUT_CELLS : Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+const INPUT_PORTS : Dictionary[Vector2i, Vector2i] = {
+	Vector2i.UP: Vector2i.ZERO,
+	Vector2i.DOWN: Vector2i.ZERO,
+	Vector2i.LEFT: Vector2i.ZERO,
+	Vector2i.RIGHT: Vector2i.ZERO,
+}
 const COST := 1
 
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
@@ -10,8 +15,10 @@ func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_t
 	cost = COST
 
 func update(_delta : float) -> void:
-	# Gets arrived items from neighboring cells and deletes them
-	for offset : Vector2i in INPUT_CELLS:
-		var input : Item = item_manager.get_settled_item_at(cell_pos + offset)
+	# Deletes arrived items from neighboring conveyors pointing directly into the trash
+	for from_offset : Vector2i in INPUT_PORTS.keys():
+		var port_offset : Vector2i = INPUT_PORTS[from_offset]
+		var input : Item = get_directed_input_item(from_offset, port_offset)
 		if input != null:
-			item_manager.remove_item(input)
+			consume_directed_input_item(input, port_offset)
+			play_trigger_sfx()

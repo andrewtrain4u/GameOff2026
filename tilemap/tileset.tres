@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://c5vd2q667nj7s" path="res://tilemap/tiles/conveyor/conveyor_corner.svg" id="5_hg0jj"]
 [ext_resource type="Texture2D" uid="uid://carotuf1wgi1t" path="res://tilemap/tiles/tunnel/tunnel_start.svg" id="6_hg0jj"]
 [ext_resource type="Texture2D" uid="uid://dhw2rjmjb60vy" path="res://tilemap/tiles/space/space.svg" id="6_jiu3f"]
+[ext_resource type="Texture2D" uid="uid://yhsa3dwmlm3w" path="res://tilemap/tiles/divider/divider.svg" id="7_3omr1"]
 [ext_resource type="Texture2D" uid="uid://b6qs81qytpout" path="res://tilemap/tiles/tunnel/tunnel_end.svg" id="7_jiu3f"]
 [ext_resource type="Texture2D" uid="uid://2gnxpw7ai012" path="res://tilemap/tiles/next_letter/next_letter.svg" id="8_bq13i"]
 [ext_resource type="Texture2D" uid="uid://cet54sc8dph7m" path="res://tilemap/tiles/splitter/splitter.svg" id="11_vo3h1"]
@@ -116,6 +117,13 @@ texture_region_size = Vector2i(64, 64)
 0:0/size_in_atlas = Vector2i(1, 3)
 0:0/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nqtu2"]
+texture = ExtResource("7_3omr1")
+texture_region_size = Vector2i(64, 64)
+0:0/size_in_atlas = Vector2i(3, 2)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 32)
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_i7njg"]
 texture = ExtResource("3_vo3h1")
 texture_region_size = Vector2i(64, 64)
@@ -182,3 +190,4 @@ sources/9 = SubResource("TileSetAtlasSource_5ag8a")
 sources/11 = SubResource("TileSetAtlasSource_jiu3f")
 sources/12 = SubResource("TileSetAtlasSource_bq13i")
 sources/13 = SubResource("TileSetAtlasSource_prjm5")
+sources/14 = SubResource("TileSetAtlasSource_nqtu2")
