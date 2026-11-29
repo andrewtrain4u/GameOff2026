@@ -24,7 +24,7 @@ const DEFAULT_SETTINGS : Dictionary = {
 		"vsync": true,
 	},
 	"gameplay": {
-		"autosave_enabled": false,
+		"autosave_enabled": true,
 		"autosave_interval_seconds": 60.0,
 	},
 }

@@ -3,13 +3,17 @@ class_name ItemManager
 
 signal goal_item_matched
 signal goal_item_submitted(item_text : String)
+signal goal_item_submitted_at(item_text : String, cell_pos : Vector2i)
 
 const SaveManagerScript := preload("res://save_system/save_manager.gd")
 const SerializationUtilsScript := preload("res://save_system/serialization_utils.gd")
+const PointsPopupScript := preload("res://tilemap/tiles/goal/points_popup.gd")
+const PointsPopupScene : PackedScene = preload("res://tilemap/tiles/goal/PointsPopup.tscn")
 const TILES_DIR : String = "res://tilemap/tiles"
 const MAX_FRAME_DELTA : float = 0.5
 const PORT_SLIDE_FRACTION : float = 0.45
 const TUNNEL_SLIDE_FRACTION : float = 0.3
+const POPUP_RANDOM_OFFSET_FRACTION : float = 0.35
 const MERGE_OFFSETS : Array[Vector2i] = [
 	Vector2i.UP,
 	Vector2i.RIGHT,
@@ -27,6 +31,8 @@ const MERGE_OFFSETS : Array[Vector2i] = [
 var active_items : Array[Item] = []
 var unused_items : Array[Item] = []
 var _consuming_items : Array[Item] = []
+var _active_popups : Array[Node2D] = []
+var _unused_popups : Array[Node2D] = []
 ## Maps each item's claimed cell (target_cell when moving, cell_pos when stationary) to that Item.
 var occupied_cells : Dictionary[Vector2i, Item] = {}
 ## Maps source cell_pos to the Item currently departing it while moving toward target_cell.
@@ -508,6 +514,11 @@ func clear_all_items() -> void:
 		_consuming_items.remove_at(i)
 		if is_instance_valid(consuming_item):
 			_return_item_to_pool(consuming_item)
+	for i : int in range(_active_popups.size() - 1, -1, -1):
+		var popup : Node2D = _active_popups[i]
+		_active_popups.remove_at(i)
+		if is_instance_valid(popup):
+			_return_popup_to_pool(popup)
 	occupied_cells.clear()
 	departing_cells.clear()
 	_merge_turn.clear()
@@ -549,10 +560,55 @@ func get_ore_letter_at(cell_coords : Vector2i) -> String:
 func set_goal_word(word : String) -> void:
 	current_goal_word = word
 
-func submit_goal_item(item_text : String) -> void:
+func submit_goal_item(item_text : String, at_cell : Variant = null) -> void:
 	goal_item_submitted.emit(item_text)
+	if at_cell is Vector2i:
+		goal_item_submitted_at.emit(item_text, at_cell as Vector2i)
 	if not current_goal_word.is_empty() and item_text == current_goal_word:
 		goal_item_matched.emit()
+
+func spawn_points_popup(points_amount : int, cell_pos : Vector2i) -> void:
+	if points_amount <= 0 or tilemap == null:
+		return
+	var popup : Node2D = _acquire_popup_instance()
+	var base_pos : Vector2 = tilemap.map_to_local(cell_pos)
+	var spread : float = _get_cell_pixel_size() * POPUP_RANDOM_OFFSET_FRACTION
+	var random_offset : Vector2 = Vector2(
+		randf_range(-spread, spread),
+		randf_range(-spread, spread)
+	)
+	popup.position = base_pos + random_offset
+	_active_popups.append(popup)
+	popup.call("play", points_amount, _on_popup_finished.bind(popup))
+
+func _acquire_popup_instance() -> Node2D:
+	if not _unused_popups.is_empty():
+		var pooled_popup : Node2D = _unused_popups.pop_back()
+		pooled_popup.visible = true
+		pooled_popup.call("reset_visuals")
+		return pooled_popup
+	var inst : Node2D = PointsPopupScene.instantiate() as Node2D
+	add_child(inst)
+	inst.call("reset_visuals")
+	return inst
+
+func _on_popup_finished(popup : Node2D) -> void:
+	if not is_instance_valid(popup):
+		return
+	var idx : int = _active_popups.find(popup)
+	if idx == -1:
+		return
+	_active_popups.remove_at(idx)
+	_return_popup_to_pool(popup)
+
+func _return_popup_to_pool(popup : Node2D) -> void:
+	popup.call("reset_visuals")
+	if _unused_popups.size() < max_pool_size:
+		popup.visible = false
+		if not _unused_popups.has(popup):
+			_unused_popups.append(popup)
+	else:
+		popup.queue_free()
 
 func reset_save_state() -> void:
 	clear_all_items()

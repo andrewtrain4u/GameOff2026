@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://bppoagu05y2i8" path="res://game_ui/inventory/inventory.gd" id="1_f2d2j"]
 [ext_resource type="PackedScene" uid="uid://d1vs2133fo8fp" path="res://game_ui/inventory/inventory_button.tscn" id="1_nps4n"]
 [ext_resource type="Resource" uid="uid://cc1gsv4qq5yn3" path="res://tilemap/tile_manager.tres" id="2_ybuf2"]
+[ext_resource type="Texture2D" uid="uid://cteoprh0gt2f2" path="res://game_ui/controls/pan.svg" id="7_267h4"]
+[ext_resource type="Texture2D" uid="uid://ba4rnxfp3e8vs" path="res://game_ui/controls/flip.svg" id="8_d5hrh"]
 [ext_resource type="Texture2D" uid="uid://37nwnjqc3mnw" path="res://game_ui/controls/delete.svg" id="9_kmb6i"]
 [ext_resource type="Texture2D" uid="uid://bhjbj4xd8sloy" path="res://game_ui/controls/place.svg" id="10_1eg0i"]
 [ext_resource type="Texture2D" uid="uid://duc5h411cuso8" path="res://game_ui/controls/rotate.svg" id="11_267h4"]
@@ -11,8 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://d2wecev5y0hwm" path="res://game_ui/controls/cut.svg" id="13_6kwre"]
 [ext_resource type="Texture2D" uid="uid://bsw1rp7px2bas" path="res://game_ui/controls/copy.svg" id="13_e1rdm"]
 [ext_resource type="Texture2D" uid="uid://1lipbgwbrjfj" path="res://game_ui/controls/paste.svg" id="15_ueenl"]
-[ext_resource type="PackedScene" path="res://save_system/DevSavePanel.tscn" id="16_devsp"]
-[ext_resource type="PackedScene" path="res://game_ui/pause_menu/PauseMenu.tscn" id="19_pausemenu"]
+[ext_resource type="PackedScene" uid="uid://b862gea5t8em1" path="res://game_ui/pause_menu/PauseMenu.tscn" id="19_pausemenu"]
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=91359172]
 
@@ -38,18 +39,20 @@ processing_tiles = Array[int]([2, 3, 4, 7, 11, 13, 14])
 [node name="Movement" type="HBoxContainer" parent="Inventory" unique_id=177986910]
 visible = false
 layout_mode = 2
+alignment = 1
 metadata/_tab_index = 0
 
 [node name="Processing" type="HBoxContainer" parent="Inventory" unique_id=865998975]
 layout_mode = 2
+alignment = 1
 metadata/_tab_index = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1257214843]
 modulate = Color(1, 1, 1, 0.5882353)
-offset_left = 10.0
-offset_top = 363.0
-offset_right = 296.0
-offset_bottom = 710.0
+offset_left = 11.0
+offset_top = 349.0
+offset_right = 297.0
+offset_bottom = 743.0
 scale = Vector2(0.5, 0.5)
 
 [node name="Delete" type="TextureRect" parent="VBoxContainer" unique_id=1729423845]
@@ -62,10 +65,20 @@ layout_mode = 2
 size_flags_horizontal = 0
 texture = ExtResource("10_1eg0i")
 
+[node name="Pan" type="TextureRect" parent="VBoxContainer" unique_id=89503439]
+layout_mode = 2
+size_flags_horizontal = 0
+texture = ExtResource("7_267h4")
+
 [node name="Rotate" type="TextureRect" parent="VBoxContainer" unique_id=1732069626]
 layout_mode = 2
 size_flags_horizontal = 0
 texture = ExtResource("11_267h4")
+
+[node name="Flip" type="TextureRect" parent="VBoxContainer" unique_id=1796042822]
+layout_mode = 2
+size_flags_horizontal = 0
+texture = ExtResource("8_d5hrh")
 
 [node name="Select" type="TextureRect" parent="VBoxContainer" unique_id=976721048]
 layout_mode = 2
@@ -87,10 +100,8 @@ layout_mode = 2
 size_flags_horizontal = 0
 texture = ExtResource("15_ueenl")
 
-[node name="DevSavePanel" parent="." unique_id=642172348 instance=ExtResource("16_devsp")]
-offset_left = -182.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 205.0
-
 [node name="PauseMenu" parent="." unique_id=1583920471 instance=ExtResource("19_pausemenu")]
+offset_left = -1.0
+offset_top = -11.0
+offset_right = -1.0
+offset_bottom = -11.0

@@ -12,7 +12,7 @@ const INPUT_PORTS : Dictionary[Vector2i, Vector2i] = {
 
 var input_item : Item
 
-const PROCESS_INTERVAL : float = 0.25
+const PROCESS_INTERVAL : float = 0.5
 var cooldown : float = PROCESS_INTERVAL
 
 const COST := 10

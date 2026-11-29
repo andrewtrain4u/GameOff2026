@@ -2,11 +2,9 @@
 Mrs. Wordson: 
 	Hello class! Today we will be learning our letters! I brought some Scramble tiles for us to practice with.
 Mrs. Wordson:
-	Every word you submit to the dictionary will earn you [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]
-	You can use these [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave] to buy conveyors, sources, and more which we will use to make our words.
+	Every word you submit to the dictionary will earn you [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]. You can use these [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave] to buy conveyors, sources, and more which we will use to make our words.
 Mrs. Wordson: 
-	First, find the "a" rock. You can look around by holding down the middle mouse button while moving your mouse.
-	Once you find it, use left click and place a source tile on the "a" rock.
+	First, find the "a" rock. You can look around by holding down the middle mouse button while moving your mouse. Once you find it, use left click and place a source tile on the "a" rock.
 => END
 
 ~ source_tile_placed
@@ -16,12 +14,13 @@ Mrs. Wordson:
 
 ~ conveyor_tile_placed
 Mrs. Wordson: 
-	Ok class, now we are going to need to bring this item to the dictionary. You can hold down and drag to place conveyors in a line. You could also the R key to rotate the conveyor. Give it a try!
+	Ok, now we are going to need to bring this item to the dictionary. You can hold down and drag to place conveyors and the direction will follow your mouse. You could also the R key to rotate the conveyor. Give it a try!
 => END
 
 ~ first_letter_submitted
 Mrs. Wordson: 
 	See! You're getting the hang of this! Keep bringing words to the dictionary to complete the goals. Every word you submit after completing the goal will earn you [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]!
+Mrs. Wordson: 
 	If you want a challenge you can try adding some more sources and conveyors to get even more [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]!
 => END
 
@@ -34,8 +33,7 @@ Mrs. Wordson:
 
 ~ second_goal_completed
 Mrs. Wordson: 
-	Watch out though. This next word is a bit more difficult. You will need two letters. 
-	To combine two letters into one word use the [b]combiner[/b]. For your next word, al, you will need to use a combiner with an "a" input and an "r" input. 
+	Watch out though. This next word is a bit more difficult. You will need two letters. To combine two letters into one word use the [b]combiner[/b]. For your next word, ar, you will need to use a combiner with an "a" input and an "r" input. 
 Mrs. Wordson: 
 	One quick hint before you go, you can use F to switch which letter comes first so something like ra becomes ar.
 => END
@@ -58,11 +56,51 @@ Mrs. Wordson:
 
 ~ fifth_goal_completed
 Mrs. Wordson: 
-	You got that one too! Nice job!
+	You got that one too! Now you can make all the letters of the alphabet! Now try putting in a few more letters to make a bigger word. Remember combiners can combine pieces of words together.
+Mrs. Wordson: 
+	To help you out I just gave you [b]tunnels[/b]. Tunnels work a lot like conveyors, but they can jump over other conveyors, up to five tiles away.
+Mrs. Wordson: 
+	To use a tunnel just place the start tile with the arrow facing the same way as the conveyor. Then forward from the start tile, place the end tile. They must be in a straight line. Try out some tunnels for this next word!
+=> END
+
+~ sixth_goal_completed
+Mrs. Wordson: 
+	There you go! Your making some big words now. Now we need to make a name, but look that uses a capital letter. To make capitals, use the [b]shift[/b] tile to capitalize a letter or the first letter of a word. Give it a try!
+=> END
+
+~ seventh_goal_completed
+Mrs. Wordson: 
+	Good job figuring that one out! Now heres another name. The "o" can be a little tricky since its so far away from any of the letters you have. You are going to need to chain multiple next letter tiles one after eachother to get to an "o". Try it out!
+Mrs. Wordson: 
+	Also to help you out a little on this one I gave you a splitter tile. It jsut splits the input item stream evenly into two. It may help for making the two b's.
+=> END
+
+~ eighth_goal_completed
+Mrs. Wordson: 
+	Nice job there! Now we are going start working on making sentences.
+Mrs. Wordson: 
+	Of course if you're putting words together then you're going to need spaces. To make a space just use the [b]space[/b] tile. Like the next letter and shift tiles it has just one input and one output. It will just add a space to whatever word you put in. Go ahead and give it a shot!
+=> END
+
+~ ninth_goal_completed
+Mrs. Wordson: 
+	Wow! Look at that. You're making sentences! Before long you are going to be writing whole books! Now lets finish the sentence. Who did Bob meet? Let's say "Bob met Abe"
 => END
 
 ~ out_of_points
 Mrs. Wordson: 
 	Oh no! Are you out of [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]? Let me help you out there. Heres a few more you can use to get started again.
+=> END
 
+~ end_of_game
+Mrs. Wordson: 
+	Nice job on that last one! That was difficult, but now were going to pivot to learning about idioms. One common idiom is "breaking the fourth wall"
+Mrs. Wordson: 
+	Here to help demonstrate we have a guest speaker. Please welcome The Developer.
+The Developer:
+	Hey! Thanks so much for playing! This is the end of the official game, but you can keep playing and try to get as many [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave] as you can or try to make whatever words you want.
+The Developer:
+	I hope you had as much fun playing this as I had making it! If this game does well enough I would love to continue working on it, so if you liked it leave a comment or tell some friends.
+The Devleoper:
+	P.S. If you submit "Hello World" you will get a few other tiles that I couldnt include in the game jam version due to time constraints.
 => END

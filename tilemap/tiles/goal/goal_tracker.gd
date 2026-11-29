@@ -4,11 +4,18 @@ class_name GoalTracker
 signal points_changed(new_points : int)
 signal goal_completed(goal_index : int, goal : GoalRequirement)
 signal all_goals_completed()
+signal tile_unlocked(tile : TileManager.Tile)
+signal unlocked_tiles_changed()
 
 const SaveManagerScript := preload("res://save_system/save_manager.gd")
+const SerializationUtilsScript := preload("res://save_system/serialization_utils.gd")
 const GOALS_PER_PAGE : int = 6
 
 @export var goals : Array[GoalRequirement] = []
+@export var starting_tiles : Array[TileManager.Tile] = [
+	TileManager.Tile.CONVEYOR,
+	TileManager.Tile.SOURCE,
+]
 @export var item_manager : ItemManager
 @export var dialogue_trigger_manager : DialogueTriggerManager
 @export var goal_item_scene : PackedScene
@@ -31,12 +38,17 @@ var stats : Dictionary = {}
 
 func _enter_tree() -> void:
 	add_to_group(&"goal_tracker")
+	if unlocked_tiles.is_empty():
+		_initialize_starting_tiles()
 
 func _ready() -> void:
 	assert(item_manager, "Item Manager not found! Check the export")
 	assert(goal_item_scene, "GoalItem scene not found! Check the export")
 	assert(dialogue_trigger_manager, "DialogueTriggerManager not found! Check the export")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	_initialize_starting_tiles()
+	unlocked_tiles_changed.emit()
 
 	points = starting_points
 	points_changed.emit(points)
@@ -49,13 +61,56 @@ func _ready() -> void:
 		right_button.focus_mode = Control.FOCUS_NONE
 		right_button.pressed.connect(_on_right_button_pressed)
 
-	item_manager.goal_item_submitted.connect(_on_goal_item_submitted)
+	item_manager.goal_item_submitted_at.connect(_on_goal_item_submitted_at)
 	_start_next_goal()
 
 	SaveManagerScript.get_instance().call("register_saveable", "progression", self, 10)
 
 func _exit_tree() -> void:
 	SaveManagerScript.get_instance().call("unregister_saveable", "progression", self)
+
+func is_tile_unlocked(tile : TileManager.Tile) -> bool:
+	if tile == TileManager.Tile.AIR or tile == TileManager.Tile.GOAL:
+		return false
+	if tile == TileManager.Tile.CONVEYOR_CORNER:
+		return (
+			unlocked_tiles.has(SerializationUtilsScript.tile_to_string(TileManager.Tile.CONVEYOR))
+			or unlocked_tiles.has(SerializationUtilsScript.tile_to_string(TileManager.Tile.CONVEYOR_CORNER))
+		)
+	return unlocked_tiles.has(SerializationUtilsScript.tile_to_string(tile))
+
+func unlock_tile(tile : TileManager.Tile, emit_signals : bool = true) -> bool:
+	if tile == TileManager.Tile.AIR or tile == TileManager.Tile.GOAL:
+		return false
+	var key : String = SerializationUtilsScript.tile_to_string(tile)
+	if key == "AIR" or unlocked_tiles.has(key):
+		return false
+	unlocked_tiles.append(key)
+	if emit_signals:
+		tile_unlocked.emit(tile)
+		unlocked_tiles_changed.emit()
+	return true
+
+func unlock_tiles(tiles : Array[TileManager.Tile], emit_signals : bool = true) -> bool:
+	var newly_unlocked : Array[TileManager.Tile] = []
+	for tile : TileManager.Tile in tiles:
+		if unlock_tile(tile, false):
+			newly_unlocked.append(tile)
+	if emit_signals and not newly_unlocked.is_empty():
+		for tile : TileManager.Tile in newly_unlocked:
+			tile_unlocked.emit(tile)
+		unlocked_tiles_changed.emit()
+	return not newly_unlocked.is_empty()
+
+func _initialize_starting_tiles() -> void:
+	unlock_tiles(starting_tiles, false)
+
+func _sync_completed_goal_unlocks() -> void:
+	var completed_limit : int = mini(current_goal_index, goals.size())
+	for i : int in range(completed_limit):
+		var completed_goal : GoalRequirement = goals[i]
+		if completed_goal != null:
+			unlock_tiles(completed_goal.unlocked_tiles, false)
 
 func can_afford(cost : int) -> bool:
 	return cost <= 0 or points >= cost
@@ -180,14 +235,23 @@ func _apply_upgrades() -> void:
 		item_manager.tunnel_range_bonus = int(upgrades.get("tunnel_range_bonus", 0))
 
 func _on_goal_item_submitted(item_text : String) -> void:
+	_on_goal_item_submitted_at(item_text, Vector2i.ZERO)
+
+func _on_goal_item_submitted_at(item_text : String, cell_pos : Vector2i) -> void:
 	stats["total_submitted"] = int(stats.get("total_submitted", 0)) + 1
 
+	var earned_points : int = 0
 	# Award points for any completed goal matching this item
 	var completed_limit : int = mini(current_goal_index, goals.size())
 	for i : int in range(completed_limit):
 		var completed_goal : GoalRequirement = goals[i]
 		if completed_goal != null and completed_goal.goal_string == item_text:
-			add_points(completed_goal.points_per_item)
+			earned_points += completed_goal.points_per_item
+
+	if earned_points > 0:
+		add_points(earned_points)
+		if item_manager != null:
+			item_manager.spawn_points_popup(earned_points, cell_pos)
 
 	if active_goal_item == null or current_goal_index >= goals.size():
 		return
@@ -202,6 +266,7 @@ func _on_goal_item_submitted(item_text : String) -> void:
 	if current_count >= active_goal.required_amount:
 		var completed_index : int = current_goal_index
 		current_goal_index += 1
+		unlock_tiles(active_goal.unlocked_tiles)
 		_start_next_goal()
 		goal_completed.emit(completed_index, active_goal)
 		if active_goal_item == null and current_goal_index >= goals.size():
@@ -215,11 +280,13 @@ func reset_save_state() -> void:
 	current_goal_index = 0
 	current_count = 0
 	unlocked_tiles.clear()
+	_initialize_starting_tiles()
 	upgrades.clear()
 	stats.clear()
 	_apply_upgrades()
 	_rebuild_goal_ui()
 	points_changed.emit(points)
+	unlocked_tiles_changed.emit()
 
 func save_data() -> Dictionary:
 	return {
@@ -240,7 +307,11 @@ func load_data(data : Dictionary) -> void:
 	var raw_unlocked : Variant = data.get("unlocked_tiles", [])
 	if raw_unlocked is Array:
 		for entry : Variant in raw_unlocked:
-			unlocked_tiles.append(String(entry))
+			var parsed_tile : TileManager.Tile = SerializationUtilsScript.string_to_tile(entry)
+			unlock_tile(parsed_tile, false)
+
+	_initialize_starting_tiles()
+	_sync_completed_goal_unlocks()
 
 	var raw_upgrades : Variant = data.get("upgrades", {})
 	upgrades = (raw_upgrades as Dictionary).duplicate(true) if raw_upgrades is Dictionary else {}
@@ -251,6 +322,7 @@ func load_data(data : Dictionary) -> void:
 	_apply_upgrades()
 	_rebuild_goal_ui()
 	points_changed.emit(points)
+	unlocked_tiles_changed.emit()
 
 func _on_points_changed(new_points : int) -> void:
 	if new_points <= 0:

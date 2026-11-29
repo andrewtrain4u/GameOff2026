@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://dfq6ykp7abdna" path="res://game_ui/inventory/inventory_button.gd" id="2_y8c6r"]
 [ext_resource type="Resource" path="res://tilemap/selection_manager.tres" id="3_selmgr"]
 [ext_resource type="FontFile" uid="uid://cxg4hocu12yb7" path="res://game_ui/fonts/mister-licky-chops/misterlickychops.ttf" id="6_3al38"]
+[ext_resource type="Texture2D" uid="uid://b6jc8oku1l8g" path="res://tilemap/tiles/goal/brownie.svg" id="7_ucjgq"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_k7rtb"]
 font = ExtResource("6_3al38")
@@ -40,15 +41,24 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -44.0
-offset_top = -30.0
-offset_right = -8.0
-offset_bottom = -6.0
+offset_left = -57.0
+offset_top = -26.0
+offset_right = -21.0
+offset_bottom = -2.0
 grow_horizontal = 0
 grow_vertical = 0
 text = "1"
 label_settings = SubResource("LabelSettings_k7rtb")
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[node name="Brownie" type="TextureRect" parent="." unique_id=84199447]
+layout_mode = 0
+offset_left = 101.0
+offset_top = 94.0
+offset_right = 126.0
+offset_bottom = 119.0
+texture = ExtResource("7_ucjgq")
+expand_mode = 1
 
 [connection signal="button_up" from="." to="." method="_on_button_up"]

@@ -163,6 +163,9 @@ func _get_tile_world_center(tile : TileManager.Tile, cell_coords : Vector2i, dir
 	return tilemap.to_global(local_center)
 
 func _handle_conveyor_drag_placement(active_tile : TileManager.Tile, target_cell : Vector2i) -> void:
+	if goal_tracker != null and not goal_tracker.is_tile_unlocked(active_tile):
+		return
+
 	if not has_last_drag_conveyor:
 		var initial_dir : TileManager.Direction = get_effective_conveyor_direction(target_cell, tile_manager.direction)
 		if can_place_tile(target_cell, active_tile, initial_dir, tile_manager.is_flipped):
@@ -484,6 +487,8 @@ func copy_selection(cut : bool = false) -> void:
 		var tile : TileManager.Tile = tilemap.get_cell_source_id(origin_coords) as TileManager.Tile
 		if tile == TileManager.Tile.AIR or tile == TileManager.Tile.GOAL or tile == -1:
 			continue
+		if goal_tracker != null and not goal_tracker.is_tile_unlocked(tile):
+			continue
 		var alt_tile : int = tilemap.get_cell_alternative_tile(origin_coords)
 		var dir : TileManager.Direction = tile_manager.get_direction_from_transform(alt_tile)
 		var flipped : bool = tile_manager.is_transform_flipped(alt_tile)
@@ -505,17 +510,20 @@ func paste_clipboard(center_coords : Vector2i) -> void:
 	if selection_manager.clipboard.is_empty():
 		return
 
-	var total_cost : int = selection_manager.get_clipboard_cost(tile_manager)
-	if goal_tracker != null and not goal_tracker.can_afford(total_cost):
-		return
-
 	var placeable_items : Array[SelectionManager.ClipboardItem] = []
+	var total_cost : int = 0
 	for item : SelectionManager.ClipboardItem in selection_manager.clipboard:
+		if goal_tracker != null and not goal_tracker.is_tile_unlocked(item.tile):
+			continue
+		total_cost += tile_manager.get_tile_cost(item.tile)
 		var target_coords : Vector2i = center_coords + item.offset
 		if can_place_tile(target_coords, item.tile, item.direction, item.is_flipped, false):
 			placeable_items.append(item)
 
 	if placeable_items.is_empty():
+		return
+
+	if goal_tracker != null and not goal_tracker.can_afford(total_cost):
 		return
 
 	if goal_tracker != null and not goal_tracker.spend_points(total_cost):
@@ -529,6 +537,9 @@ func paste_clipboard(center_coords : Vector2i) -> void:
 
 func can_place_tile(cell_coords : Vector2i, tile : TileManager.Tile, dir : TileManager.Direction = tile_manager.direction, flipped : bool = tile_manager.is_flipped, check_cost : bool = true) -> bool:
 	if tile == TileManager.Tile.GOAL:
+		return false
+
+	if goal_tracker != null and not goal_tracker.is_tile_unlocked(tile):
 		return false
 
 	if check_cost and goal_tracker != null:

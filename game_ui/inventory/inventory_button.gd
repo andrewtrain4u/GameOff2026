@@ -13,7 +13,7 @@ func _ready() -> void:
 	var tile_key : Variant = TileManager.Tile.find_key(tile)
 	text = String(tile_key).capitalize() if tile_key != null else ""
 	if cost_label != null:
-		cost_label.text = str(tile_manager.get_tile_cost(tile)) + "pts"
+		cost_label.text = str(tile_manager.get_tile_cost(tile))
 
 func _on_button_up() -> void:
 	tile_manager.active_tile = tile

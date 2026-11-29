@@ -28,7 +28,10 @@ func _process(_delta: float) -> void:
 	if mode == SelectionManager.Mode.PASTING:
 		if mouse_cell_coord != previous_mouse_cell_coord or mode != previous_mode or clipboard_dirty:
 			clear()
+			var tracker : GoalTracker = tile_editor.goal_tracker if tile_editor != null else null
 			for item : SelectionManager.ClipboardItem in selection_manager.clipboard:
+				if tracker != null and not tracker.is_tile_unlocked(item.tile):
+					continue
 				var alt_tile : int = tile_manager.get_direction_transform(item.direction, item.is_flipped)
 				set_cell(mouse_cell_coord + item.offset, item.tile, Vector2i.ZERO, alt_tile)
 			previous_mouse_cell_coord = mouse_cell_coord

@@ -1,0 +1,289 @@
+[gd_scene format=4 uid="uid://dcydvs1qdue5e"]
+
+[ext_resource type="TileSet" uid="uid://cbmhqkv62r27w" path="res://tilemap/tileset.tres" id="1_0xm2m"]
+[ext_resource type="Script" uid="uid://c4gs5ambg6v7e" path="res://tilemap/tilemap_editor.gd" id="2_h2yge"]
+[ext_resource type="Resource" uid="uid://cc1gsv4qq5yn3" path="res://tilemap/tile_manager.tres" id="3_h2yge"]
+[ext_resource type="PackedScene" uid="uid://dw2ii20enyqyj" path="res://game_ui/UI.tscn" id="4_1bvp3"]
+[ext_resource type="Script" uid="uid://ro07wpmaras" path="res://items/item_manager.gd" id="4_lquwl"]
+[ext_resource type="PackedScene" uid="uid://bg7t3fm0ne8ej" path="res://items/item.tscn" id="5_7mycd"]
+[ext_resource type="PackedScene" uid="uid://bq604jtts0eqo" path="res://tilemap/particles.tscn" id="6_cegan"]
+[ext_resource type="Script" uid="uid://cqktbtvk2xq4x" path="res://tilemap/hover_layer.gd" id="7_272bh"]
+[ext_resource type="Script" uid="uid://bmeo6r3djm5le" path="res://camera_controller.gd" id="8_cam2d"]
+[ext_resource type="Resource" path="res://tilemap/selection_manager.tres" id="9_selmgr"]
+[ext_resource type="Script" uid="uid://d3cdvwx62wh4g" path="res://tilemap/selection_box.gd" id="10_selbox"]
+[ext_resource type="Texture2D" uid="uid://byehss8lbpjjt" path="res://tilemap/ores/a_ore.svg" id="11_w48qg"]
+[ext_resource type="Texture2D" uid="uid://e3k3pf1yn2hs" path="res://tilemap/ores/e_ore.svg" id="12_vivmo"]
+[ext_resource type="Texture2D" uid="uid://du8dhb35g3i8k" path="res://tilemap/ores/l_ore.svg" id="13_2cqfq"]
+[ext_resource type="Texture2D" uid="uid://bar1324ubpsa8" path="res://tilemap/ores/r_ore.svg" id="14_yaehf"]
+[ext_resource type="Script" uid="uid://cm86yo5e6emx6" path="res://tilemap/tiles/goal/goal_requirement.gd" id="16_greq"]
+[ext_resource type="Script" uid="uid://bb2qriangm7vd" path="res://tilemap/particle_player.gd" id="19_pplay"]
+[ext_resource type="Script" uid="uid://cnhjvmsxleuqc" path="res://tilemap/tiles/goal/goal_tracker.gd" id="20_gtrack"]
+[ext_resource type="Texture2D" uid="uid://d22y17wcr5xm1" path="res://tilemap/tiles/goal/goal_menu_button.svg" id="20_ryguw"]
+[ext_resource type="Texture2D" uid="uid://d0w83mdpwtn4t" path="res://tilemap/tiles/goal/goal_menu_button_hover.svg" id="21_1u8w0"]
+[ext_resource type="Texture2D" uid="uid://dwk04dsi70vyj" path="res://tilemap/tiles/goal/goal_menu_button_mirror.svg" id="21_d13ii"]
+[ext_resource type="PackedScene" uid="uid://bcaehinyjvh4n" path="res://tilemap/tiles/goal/GoalItem.tscn" id="21_gitem"]
+[ext_resource type="Texture2D" uid="uid://cjt6j0kr08ll6" path="res://tilemap/tiles/goal/goal_menu_button_hover_mirror.svg" id="22_1u8w0"]
+[ext_resource type="Script" uid="uid://drdoe812a7ty3" path="res://game_ui/points_ui.gd" id="24_1u8w0"]
+[ext_resource type="FontFile" uid="uid://cxg4hocu12yb7" path="res://game_ui/fonts/mister-licky-chops/misterlickychops.ttf" id="25_4lmeg"]
+[ext_resource type="Script" uid="uid://bkjb3x4d0n71h" path="res://game_ui/dialogue/dialogue_trigger_manager.gd" id="25_dlgmgr"]
+[ext_resource type="Texture2D" uid="uid://b6jc8oku1l8g" path="res://tilemap/tiles/goal/brownie.svg" id="26_0cp0l"]
+[ext_resource type="Resource" uid="uid://hi73kiospfgr" path="res://game_ui/dialogue/main_dialogue.dialogue" id="26_kq58d"]
+[ext_resource type="PackedScene" uid="uid://d1jipy6by7s0e" path="res://game_ui/dialogue/DialogueBalloon.tscn" id="26_qsp4k"]
+[ext_resource type="Script" uid="uid://bvi24aa5anvmt" path="res://game_ui/dialogue/dialogue_character.gd" id="27_kq58d"]
+[ext_resource type="Resource" uid="uid://cj3s10xoui4ey" path="res://game_ui/dialogue/teacher.tres" id="28_seu75"]
+[ext_resource type="Script" uid="uid://bwochiv7v1h4s" path="res://game_ui/dialogue/dialogue_trigger.gd" id="29_htxhm"]
+[ext_resource type="Resource" uid="uid://dd6uj2vb6lcmw" path="res://game_ui/dialogue/dialogue_triggers/start_trigger.tres" id="31_b1qrp"]
+[ext_resource type="Resource" uid="uid://bxwlqxc3vodmv" path="res://game_ui/dialogue/dialogue_triggers/source_placed.tres" id="32_come4"]
+[ext_resource type="Resource" uid="uid://bgot7vwobqcd0" path="res://game_ui/dialogue/dialogue_triggers/item_submitted.tres" id="33_h8e4i"]
+[ext_resource type="Resource" uid="uid://c6uwax3jqgmtr" path="res://game_ui/dialogue/dialogue_triggers/first_goal.tres" id="34_4lmeg"]
+[ext_resource type="Resource" uid="uid://b85u3bwiwacxi" path="res://game_ui/dialogue/dialogue_triggers/second_goal.tres" id="35_0cp0l"]
+[ext_resource type="Resource" uid="uid://cwufbt1508pki" path="res://game_ui/dialogue/dialogue_triggers/third_goal.tres" id="36_d2t1y"]
+[ext_resource type="Resource" uid="uid://k8qhy5rifu0v" path="res://game_ui/dialogue/dialogue_triggers/fourth_goal.tres" id="37_gngh3"]
+[ext_resource type="Resource" uid="uid://dqgqm26egq8ce" path="res://game_ui/dialogue/dialogue_triggers/out_of_points.tres" id="38_0n3wm"]
+[ext_resource type="Resource" uid="uid://d6g5kok8ca14" path="res://game_ui/dialogue/dialogue_triggers/conveyor_placed.tres" id="39_come4"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_074og"]
+texture = ExtResource("11_w48qg")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cegan"]
+texture = ExtResource("12_vivmo")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_82xsv"]
+texture = ExtResource("13_2cqfq")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_getpj"]
+texture = ExtResource("14_yaehf")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_ostoq"]
+tile_size = Vector2i(64, 64)
+sources/0 = SubResource("TileSetAtlasSource_074og")
+sources/1 = SubResource("TileSetAtlasSource_cegan")
+sources/2 = SubResource("TileSetAtlasSource_82xsv")
+sources/3 = SubResource("TileSetAtlasSource_getpj")
+
+[sub_resource type="Resource" id="Resource_hg0jj"]
+script = ExtResource("16_greq")
+goal_string = "a"
+required_amount = 50
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_cegan"]
+script = ExtResource("16_greq")
+goal_string = "r"
+required_amount = 50
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_82xsv"]
+script = ExtResource("16_greq")
+goal_string = "ar"
+required_amount = 50
+points_per_item = 2
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_getpj"]
+script = ExtResource("16_greq")
+goal_string = "are"
+required_amount = 50
+points_per_item = 3
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_d13ii"]
+script = ExtResource("16_greq")
+goal_string = "ab"
+required_amount = 50
+points_per_item = 4
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_1u8w0"]
+script = ExtResource("16_greq")
+goal_string = "able"
+required_amount = 50
+points_per_item = 5
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ostoq"]
+texture = ExtResource("20_ryguw")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0odxb"]
+texture = ExtResource("21_1u8w0")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hg0jj"]
+texture = ExtResource("21_1u8w0")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lswn8"]
+texture = ExtResource("20_ryguw")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_kq58d"]
+texture = ExtResource("21_1u8w0")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ajtct"]
+texture = ExtResource("21_d13ii")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_lswn8"]
+load_path = "res://.godot/imported/goal_menu_button_hover_mirror.svg-599b05bcb1ab085930c8a7a632f05ee5.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_a6jrf"]
+texture = SubResource("CompressedTexture2D_lswn8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xuqvo"]
+texture = ExtResource("22_1u8w0")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qsp4k"]
+texture = ExtResource("21_d13ii")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_kq58d"]
+load_path = "res://.godot/imported/goal_menu_button_hover_mirror.svg-599b05bcb1ab085930c8a7a632f05ee5.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_seu75"]
+texture = SubResource("CompressedTexture2D_kq58d")
+
+[sub_resource type="LabelSettings" id="LabelSettings_ostoq"]
+font = ExtResource("25_4lmeg")
+
+[node name="Node2D" type="Node2D" unique_id=1638878555]
+
+[node name="PlacementLayer" type="TileMapLayer" parent="." unique_id=1233689417]
+tile_map_data = PackedByteArray("AAAAAAAACgAAAAAAAAA=")
+tile_set = ExtResource("1_0xm2m")
+
+[node name="TileEditor" type="Node2D" parent="PlacementLayer" unique_id=397894169 node_paths=PackedStringArray("tilemap", "ore_layer", "item_manager", "goal_tracker", "particle_player")]
+script = ExtResource("2_h2yge")
+tilemap = NodePath("..")
+ore_layer = NodePath("../../OreLayer")
+tile_manager = ExtResource("3_h2yge")
+selection_manager = ExtResource("9_selmgr")
+item_manager = NodePath("../ItemManager")
+goal_tracker = NodePath("../../Control/GridContainer")
+particle_player = NodePath("ParticlePlayer")
+
+[node name="ParticlePlayer" type="Node2D" parent="PlacementLayer/TileEditor" unique_id=1451925293 node_paths=PackedStringArray("tilemap")]
+script = ExtResource("19_pplay")
+particle_scene = ExtResource("6_cegan")
+tilemap = NodePath("../..")
+tile_manager = ExtResource("3_h2yge")
+
+[node name="ItemManager" type="Node2D" parent="PlacementLayer" unique_id=1294818521 node_paths=PackedStringArray("tilemap", "ore_layer")]
+script = ExtResource("4_lquwl")
+tilemap = NodePath("..")
+ore_layer = NodePath("../../OreLayer")
+tile_manager = ExtResource("3_h2yge")
+item_scene = ExtResource("5_7mycd")
+max_pool_size = 200
+move_speed = null
+
+[node name="SelectionBox" type="Node2D" parent="PlacementLayer" unique_id=1987654321 node_paths=PackedStringArray("tilemap")]
+script = ExtResource("10_selbox")
+tilemap = NodePath("..")
+selection_manager = ExtResource("9_selmgr")
+
+[node name="CanvasLayer" parent="." unique_id=91359172 instance=ExtResource("4_1bvp3")]
+
+[node name="HoverLayer" type="TileMapLayer" parent="." unique_id=449290569]
+modulate = Color(1, 1, 1, 0.5882353)
+tile_set = ExtResource("1_0xm2m")
+script = ExtResource("7_272bh")
+tile_manager = ExtResource("3_h2yge")
+selection_manager = ExtResource("9_selmgr")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1525215801]
+zoom = Vector2(0.4, 0.4)
+script = ExtResource("8_cam2d")
+
+[node name="OreLayer" type="TileMapLayer" parent="." unique_id=2112776849]
+z_index = -1
+tile_map_data = PackedByteArray("AAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAHAAUAAAAAAAAAAAAHAAYAAAAAAAAAAAAGAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAFAAUAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAUAAAAAAAAAAAAGAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAGAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAAHAAgAAAAAAAAAAAAIAAUAAAAAAAAAAAAIAAYAAAAAAAAAAAAIAAcAAAAAAAAAAAAEAAYAAAAAAAAAAAAEAAUAAAAAAAAAAAADAAUAAAAAAAAAAAADAAYAAAAAAAAAAAD0//n/AQAAAAAAAADz//r/AQAAAAAAAADz//v/AQAAAAAAAADz//z/AQAAAAAAAAD0//z/AQAAAAAAAAD0//v/AQAAAAAAAAD0//r/AQAAAAAAAADz//n/AQAAAAAAAADz//3/AQAAAAAAAAD0//7/AQAAAAAAAAD0////AQAAAAAAAAD1//7/AQAAAAAAAAD1//3/AQAAAAAAAAD1//z/AQAAAAAAAAD1//v/AQAAAAAAAAD1//r/AQAAAAAAAAD0//3/AQAAAAAAAADz//7/AQAAAAAAAADy//z/AQAAAAAAAADy//v/AQAAAAAAAADy//3/AQAAAAAAAADy//r/AQAAAAAAAAACAPP/AgAAAAAAAAACAPT/AgAAAAAAAAACAPX/AgAAAAAAAAADAPb/AgAAAAAAAAAEAPb/AgAAAAAAAAAEAPX/AgAAAAAAAAAFAPT/AgAAAAAAAAAFAPP/AgAAAAAAAAAEAPP/AgAAAAAAAAADAPP/AgAAAAAAAAAEAPT/AgAAAAAAAAADAPX/AgAAAAAAAAADAPT/AgAAAAAAAAACAPL/AgAAAAAAAAABAPL/AgAAAAAAAAABAPP/AgAAAAAAAAABAPT/AgAAAAAAAAADAPL/AgAAAAAAAAAEAPL/AgAAAAAAAAAEAPH/AgAAAAAAAAADAPH/AgAAAAAAAAACAPH/AgAAAAAAAAD1/woAAwAAAAAAAAD2/woAAwAAAAAAAAD3/woAAwAAAAAAAAD3/wsAAwAAAAAAAAD4/wsAAwAAAAAAAAD4/wwAAwAAAAAAAAD4/w0AAwAAAAAAAAD3/w0AAwAAAAAAAAD2/w0AAwAAAAAAAAD1/w0AAwAAAAAAAAD0/w0AAwAAAAAAAADz/wwAAwAAAAAAAADz/wsAAwAAAAAAAADz/woAAwAAAAAAAAD0/wkAAwAAAAAAAAD1/wkAAwAAAAAAAAD2/wsAAwAAAAAAAAD2/wwAAwAAAAAAAAD1/wwAAwAAAAAAAAD1/wsAAwAAAAAAAAD3/wwAAwAAAAAAAAD0/wsAAwAAAAAAAAD0/woAAwAAAAAAAAD0/wwAAwAAAAAAAAA=")
+tile_set = SubResource("TileSet_ostoq")
+
+[node name="Control" type="Control" parent="." unique_id=14999175]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="GridContainer" type="GridContainer" parent="Control" unique_id=1236878216 node_paths=PackedStringArray("item_manager", "dialogue_trigger_manager", "left_button", "right_button")]
+layout_mode = 0
+offset_left = -122.0
+offset_top = -77.0
+offset_right = 176.0
+offset_bottom = 159.0
+mouse_filter = 2
+theme_override_constants/h_separation = 40
+theme_override_constants/v_separation = 4
+columns = 2
+script = ExtResource("20_gtrack")
+goals = Array[ExtResource("16_greq")]([SubResource("Resource_hg0jj"), SubResource("Resource_cegan"), SubResource("Resource_82xsv"), SubResource("Resource_getpj"), SubResource("Resource_d13ii"), SubResource("Resource_1u8w0")])
+item_manager = NodePath("../../PlacementLayer/ItemManager")
+dialogue_trigger_manager = NodePath("../../DialogueTriggerManager")
+goal_item_scene = ExtResource("21_gitem")
+left_button = NodePath("../LeftButton")
+right_button = NodePath("../RightButton")
+starting_points = null
+restore_points_on_delete = null
+
+[node name="RightButton" type="Button" parent="Control" unique_id=288687806]
+layout_mode = 0
+offset_left = 59.0
+offset_top = 129.0
+offset_right = 87.0
+offset_bottom = 171.0
+theme_override_styles/normal = SubResource("StyleBoxTexture_ostoq")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_0odxb")
+theme_override_styles/hover = SubResource("StyleBoxTexture_hg0jj")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_lswn8")
+theme_override_styles/focus = SubResource("StyleBoxTexture_kq58d")
+
+[node name="LeftButton" type="Button" parent="Control" unique_id=236722572]
+layout_mode = 0
+offset_left = -53.0
+offset_top = 130.0
+offset_right = -25.0
+offset_bottom = 172.0
+theme_override_styles/normal = SubResource("StyleBoxTexture_ajtct")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_a6jrf")
+theme_override_styles/hover = SubResource("StyleBoxTexture_xuqvo")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_qsp4k")
+theme_override_styles/focus = SubResource("StyleBoxTexture_seu75")
+
+[node name="PointsUI" type="HBoxContainer" parent="Control" unique_id=1676729418 node_paths=PackedStringArray("points_label", "goal_tracker")]
+layout_mode = 0
+offset_left = 107.0
+offset_top = 137.0
+offset_right = 229.0
+offset_bottom = 177.0
+script = ExtResource("24_1u8w0")
+points_label = NodePath("PointsLabel")
+tile_manager = ExtResource("3_h2yge")
+selection_manager = ExtResource("9_selmgr")
+goal_tracker = NodePath("../GridContainer")
+
+[node name="PointsLabel" type="Label" parent="Control/PointsUI" unique_id=1374817451]
+layout_mode = 2
+text = "Points: 100"
+label_settings = SubResource("LabelSettings_ostoq")
+
+[node name="TextureRect" type="TextureRect" parent="Control/PointsUI" unique_id=1392076702]
+layout_mode = 2
+texture = ExtResource("26_0cp0l")
+expand_mode = 2
+
+[node name="DialogueTriggerManager" type="Node" parent="." unique_id=1749283610 node_paths=PackedStringArray("goal_tracker", "tile_editor", "item_manager")]
+script = ExtResource("25_dlgmgr")
+default_dialogue_resource = ExtResource("26_kq58d")
+custom_balloon_scene = ExtResource("26_qsp4k")
+characters = Array[ExtResource("27_kq58d")]([ExtResource("28_seu75")])
+triggers = Array[ExtResource("29_htxhm")]([ExtResource("31_b1qrp"), ExtResource("32_come4"), ExtResource("34_4lmeg"), ExtResource("35_0cp0l"), ExtResource("36_d2t1y"), ExtResource("37_gngh3"), ExtResource("38_0n3wm"), ExtResource("39_come4"), ExtResource("33_h8e4i")])
+goal_tracker = NodePath("../Control/GridContainer")
+tile_editor = NodePath("../PlacementLayer/TileEditor")
+item_manager = NodePath("../PlacementLayer/ItemManager")
+
+[connection signal="tile_placed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_placed"]
+[connection signal="tile_removed" from="PlacementLayer/TileEditor" to="PlacementLayer/ItemManager" method="_on_tile_editor_tile_removed"]

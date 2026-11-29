@@ -3,6 +3,7 @@
 [ext_resource type="Theme" uid="uid://sk3eimbsm64w" path="res://game_ui/main_menu/main_menu_theme.tres" id="1_theme"]
 [ext_resource type="Script" uid="uid://cwbtd5xktkyqw" path="res://game_ui/main_menu/main_menu.gd" id="2_script"]
 [ext_resource type="PackedScene" uid="uid://bf0gv68ef102a" path="res://game_ui/settings_menu/SettingsMenu.tscn" id="3_settings"]
+[ext_resource type="Texture2D" uid="uid://bneocxfqqgej4" path="res://game_ui/main_menu/main_menu_background.svg" id="4_m1dqh"]
 
 [node name="MainMenu" type="Control" unique_id=279635051 node_paths=PackedStringArray("continue_button", "new_game_button", "settings_button", "quit_button", "confirm_overlay", "confirm_yes_button", "confirm_cancel_button", "settings_menu")]
 layout_mode = 3
@@ -21,16 +22,6 @@ confirm_overlay = NodePath("ConfirmOverlay")
 confirm_yes_button = NodePath("ConfirmOverlay/CenterContainer/ConfirmPanel/ConfirmVBox/ButtonsHBox/ConfirmYesButton")
 confirm_cancel_button = NodePath("ConfirmOverlay/CenterContainer/ConfirmPanel/ConfirmVBox/ButtonsHBox/ConfirmCancelButton")
 settings_menu = NodePath("SettingsMenu")
-
-[node name="Background" type="ColorRect" parent="." unique_id=1264756856]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.11492, 0.17, 0.1088, 1)
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=499425473]
 layout_mode = 1
@@ -137,3 +128,11 @@ text = "Overwrite"
 
 [node name="SettingsMenu" parent="." unique_id=537604429 instance=ExtResource("3_settings")]
 layout_mode = 1
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1958662155]
+z_index = -1
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+texture = ExtResource("4_m1dqh")

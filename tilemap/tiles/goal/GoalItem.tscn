@@ -2,6 +2,7 @@
 
 [ext_resource type="FontFile" uid="uid://cxg4hocu12yb7" path="res://game_ui/fonts/mister-licky-chops/misterlickychops.ttf" id="1_mqouj"]
 [ext_resource type="Texture2D" uid="uid://dy6l6pi0f88mp" path="res://tilemap/tiles/goal/progress_bar.svg" id="2_mlvtv"]
+[ext_resource type="Texture2D" uid="uid://b6jc8oku1l8g" path="res://tilemap/tiles/goal/brownie.svg" id="3_8xd28"]
 [ext_resource type="Texture2D" uid="uid://5tohoe16p2m6" path="res://tilemap/tiles/goal/progress_bar_fill.svg" id="3_gushd"]
 [ext_resource type="Script" uid="uid://x6bcywnub5cb" path="res://tilemap/tiles/goal/goal_item.gd" id="4_goalitem"]
 
@@ -10,19 +11,30 @@ font = ExtResource("1_mqouj")
 font_size = 20
 font_color = Color(0.87058824, 0.85490197, 0.827451, 1)
 
-[node name="VBoxContainer" type="VBoxContainer" unique_id=1144139882 node_paths=PackedStringArray("goal_label", "progress_bar")]
+[node name="VBoxContainer" type="VBoxContainer" unique_id=1144139882 node_paths=PackedStringArray("goal_label", "progress_bar", "brownie")]
 offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 2
 script = ExtResource("4_goalitem")
-goal_label = NodePath("GoalLabel")
+goal_label = NodePath("HBoxContainer/GoalLabel")
 progress_bar = NodePath("TextureProgressBar")
+brownie = NodePath("HBoxContainer/TextureRect")
 
-[node name="GoalLabel" type="Label" parent="." unique_id=1249379641]
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=192456738]
+layout_mode = 2
+alignment = 1
+
+[node name="GoalLabel" type="Label" parent="HBoxContainer" unique_id=1249379641]
 layout_mode = 2
 text = "Goal"
 label_settings = SubResource("LabelSettings_7dscn")
 horizontal_alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer" unique_id=1797883166]
+visible = false
+layout_mode = 2
+texture = ExtResource("3_8xd28")
+expand_mode = 3
 
 [node name="TextureProgressBar" type="TextureProgressBar" parent="." unique_id=1484963642]
 layout_mode = 2

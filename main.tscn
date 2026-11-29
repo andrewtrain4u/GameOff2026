@@ -24,7 +24,9 @@
 [ext_resource type="PackedScene" uid="uid://bcaehinyjvh4n" path="res://tilemap/tiles/goal/GoalItem.tscn" id="21_gitem"]
 [ext_resource type="Texture2D" uid="uid://cjt6j0kr08ll6" path="res://tilemap/tiles/goal/goal_menu_button_hover_mirror.svg" id="22_1u8w0"]
 [ext_resource type="Script" uid="uid://drdoe812a7ty3" path="res://game_ui/points_ui.gd" id="24_1u8w0"]
+[ext_resource type="FontFile" uid="uid://cxg4hocu12yb7" path="res://game_ui/fonts/mister-licky-chops/misterlickychops.ttf" id="25_4lmeg"]
 [ext_resource type="Script" uid="uid://bkjb3x4d0n71h" path="res://game_ui/dialogue/dialogue_trigger_manager.gd" id="25_dlgmgr"]
+[ext_resource type="Texture2D" uid="uid://b6jc8oku1l8g" path="res://tilemap/tiles/goal/brownie.svg" id="26_0cp0l"]
 [ext_resource type="Resource" uid="uid://hi73kiospfgr" path="res://game_ui/dialogue/main_dialogue.dialogue" id="26_kq58d"]
 [ext_resource type="PackedScene" uid="uid://d1jipy6by7s0e" path="res://game_ui/dialogue/DialogueBalloon.tscn" id="26_qsp4k"]
 [ext_resource type="Script" uid="uid://bvi24aa5anvmt" path="res://game_ui/dialogue/dialogue_character.gd" id="27_kq58d"]
@@ -39,6 +41,12 @@
 [ext_resource type="Resource" uid="uid://k8qhy5rifu0v" path="res://game_ui/dialogue/dialogue_triggers/fourth_goal.tres" id="37_gngh3"]
 [ext_resource type="Resource" uid="uid://dqgqm26egq8ce" path="res://game_ui/dialogue/dialogue_triggers/out_of_points.tres" id="38_0n3wm"]
 [ext_resource type="Resource" uid="uid://d6g5kok8ca14" path="res://game_ui/dialogue/dialogue_triggers/conveyor_placed.tres" id="39_come4"]
+[ext_resource type="Resource" uid="uid://c2mo8ev01k8ax" path="res://game_ui/dialogue/dialogue_triggers/fifth_goal_completed.tres" id="42_d2t1y"]
+[ext_resource type="Resource" uid="uid://dsl4c2hvlfsf6" path="res://game_ui/dialogue/dialogue_triggers/sixth_goal_completed.tres" id="43_gngh3"]
+[ext_resource type="Resource" uid="uid://dnqfb23ott1l5" path="res://game_ui/dialogue/dialogue_triggers/ninth_gaol_completed.tres" id="44_wnkbs"]
+[ext_resource type="Resource" uid="uid://dqpm32cp5nyk0" path="res://game_ui/dialogue/dialogue_triggers/eighth_goal_completed.tres" id="45_f6a44"]
+[ext_resource type="Resource" uid="uid://i3bs04712u52" path="res://game_ui/dialogue/dialogue_triggers/seventh_goal_completed.tres" id="46_0cbny"]
+[ext_resource type="Resource" uid="uid://b350jvi46su33" path="res://game_ui/dialogue/dialogue_triggers/end_of_game.tres" id="47_hrvbo"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_074og"]
 texture = ExtResource("11_w48qg")
@@ -77,20 +85,22 @@ metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 script = ExtResource("16_greq")
 goal_string = "r"
 required_amount = 50
+unlocked_tiles = Array[int]([2])
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [sub_resource type="Resource" id="Resource_82xsv"]
 script = ExtResource("16_greq")
 goal_string = "ar"
-required_amount = 50
+required_amount = 20
 points_per_item = 2
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [sub_resource type="Resource" id="Resource_getpj"]
 script = ExtResource("16_greq")
 goal_string = "are"
-required_amount = 50
+required_amount = 20
 points_per_item = 3
+unlocked_tiles = Array[int]([7])
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [sub_resource type="Resource" id="Resource_d13ii"]
@@ -98,13 +108,52 @@ script = ExtResource("16_greq")
 goal_string = "ab"
 required_amount = 50
 points_per_item = 4
+unlocked_tiles = Array[int]([5, 6])
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [sub_resource type="Resource" id="Resource_1u8w0"]
 script = ExtResource("16_greq")
 goal_string = "able"
-required_amount = 50
-points_per_item = 5
+required_amount = 20
+points_per_item = 6
+unlocked_tiles = Array[int]([11])
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_4lmeg"]
+script = ExtResource("16_greq")
+goal_string = "Abe"
+required_amount = 20
+points_per_item = 7
+unlocked_tiles = Array[int]([9])
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_d2t1y"]
+script = ExtResource("16_greq")
+goal_string = "Bob"
+required_amount = 20
+points_per_item = 8
+unlocked_tiles = Array[int]([13])
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_gngh3"]
+script = ExtResource("16_greq")
+goal_string = "Bob met"
+required_amount = 20
+points_per_item = 10
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_0n3wm"]
+script = ExtResource("16_greq")
+goal_string = "Bob met Abe"
+points_per_item = 15
+metadata/_custom_type_script = "uid://cm86yo5e6emx6"
+
+[sub_resource type="Resource" id="Resource_qnost"]
+script = ExtResource("16_greq")
+goal_string = "Hello World"
+required_amount = 1
+points_per_item = 20
+unlocked_tiles = Array[int]([8, 14, 3])
 metadata/_custom_type_script = "uid://cm86yo5e6emx6"
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ostoq"]
@@ -142,6 +191,9 @@ load_path = "res://.godot/imported/goal_menu_button_hover_mirror.svg-599b05bcb1a
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_seu75"]
 texture = SubResource("CompressedTexture2D_kq58d")
+
+[sub_resource type="LabelSettings" id="LabelSettings_ostoq"]
+font = ExtResource("25_4lmeg")
 
 [node name="Node2D" type="Node2D" unique_id=1638878555]
 
@@ -214,7 +266,7 @@ theme_override_constants/h_separation = 40
 theme_override_constants/v_separation = 4
 columns = 2
 script = ExtResource("20_gtrack")
-goals = Array[ExtResource("16_greq")]([SubResource("Resource_hg0jj"), SubResource("Resource_cegan"), SubResource("Resource_82xsv"), SubResource("Resource_getpj"), SubResource("Resource_d13ii"), SubResource("Resource_1u8w0")])
+goals = Array[ExtResource("16_greq")]([SubResource("Resource_hg0jj"), SubResource("Resource_cegan"), SubResource("Resource_82xsv"), SubResource("Resource_getpj"), SubResource("Resource_d13ii"), SubResource("Resource_1u8w0"), SubResource("Resource_4lmeg"), SubResource("Resource_d2t1y"), SubResource("Resource_gngh3"), SubResource("Resource_0n3wm"), SubResource("Resource_qnost")])
 item_manager = NodePath("../../PlacementLayer/ItemManager")
 dialogue_trigger_manager = NodePath("../../DialogueTriggerManager")
 goal_item_scene = ExtResource("21_gitem")
@@ -245,13 +297,13 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_xuqvo")
 theme_override_styles/disabled = SubResource("StyleBoxTexture_qsp4k")
 theme_override_styles/focus = SubResource("StyleBoxTexture_seu75")
 
-[node name="PointsUI" type="VBoxContainer" parent="Control" unique_id=1152424533 node_paths=PackedStringArray("points_label", "goal_tracker")]
+[node name="PointsUI" type="HBoxContainer" parent="Control" unique_id=1676729418 node_paths=PackedStringArray("points_label", "goal_tracker")]
 layout_mode = 0
-offset_left = 96.0
-offset_top = 138.0
-offset_right = 260.0
-offset_bottom = 188.0
-mouse_filter = 2
+offset_left = 107.0
+offset_top = 137.0
+offset_right = 229.0
+offset_bottom = 177.0
+offset_transform_enabled = true
 script = ExtResource("24_1u8w0")
 points_label = NodePath("PointsLabel")
 tile_manager = ExtResource("3_h2yge")
@@ -261,13 +313,19 @@ goal_tracker = NodePath("../GridContainer")
 [node name="PointsLabel" type="Label" parent="Control/PointsUI" unique_id=1374817451]
 layout_mode = 2
 text = "Points: 100"
+label_settings = SubResource("LabelSettings_ostoq")
+
+[node name="TextureRect" type="TextureRect" parent="Control/PointsUI" unique_id=1392076702]
+layout_mode = 2
+texture = ExtResource("26_0cp0l")
+expand_mode = 2
 
 [node name="DialogueTriggerManager" type="Node" parent="." unique_id=1749283610 node_paths=PackedStringArray("goal_tracker", "tile_editor", "item_manager")]
 script = ExtResource("25_dlgmgr")
 default_dialogue_resource = ExtResource("26_kq58d")
 custom_balloon_scene = ExtResource("26_qsp4k")
 characters = Array[ExtResource("27_kq58d")]([ExtResource("28_seu75")])
-triggers = Array[ExtResource("29_htxhm")]([ExtResource("31_b1qrp"), ExtResource("32_come4"), ExtResource("34_4lmeg"), ExtResource("35_0cp0l"), ExtResource("36_d2t1y"), ExtResource("37_gngh3"), ExtResource("38_0n3wm"), ExtResource("39_come4"), ExtResource("33_h8e4i")])
+triggers = Array[ExtResource("29_htxhm")]([ExtResource("31_b1qrp"), ExtResource("32_come4"), ExtResource("34_4lmeg"), ExtResource("35_0cp0l"), ExtResource("36_d2t1y"), ExtResource("37_gngh3"), ExtResource("38_0n3wm"), ExtResource("39_come4"), ExtResource("33_h8e4i"), ExtResource("42_d2t1y"), ExtResource("43_gngh3"), ExtResource("44_wnkbs"), ExtResource("45_f6a44"), ExtResource("46_0cbny"), ExtResource("47_hrvbo")])
 goal_tracker = NodePath("../Control/GridContainer")
 tile_editor = NodePath("../PlacementLayer/TileEditor")
 item_manager = NodePath("../PlacementLayer/ItemManager")

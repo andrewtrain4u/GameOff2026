@@ -44,6 +44,7 @@ func update(_delta : float) -> void:
 		var input : Item = get_directed_input_item(from_offset, port_offset)
 		if input != null:
 			var item_text : String = input.text
+			var global_port_cell : Vector2i = get_global_cell(port_offset)
 			consume_directed_input_item(input, port_offset)
-			play_trigger_sfx(get_global_cell(port_offset))
-			item_manager.submit_goal_item(item_text)
+			play_trigger_sfx(global_port_cell)
+			item_manager.submit_goal_item(item_text, global_port_cell)

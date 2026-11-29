@@ -1,4 +1,4 @@
-extends VBoxContainer
+extends HBoxContainer
 class_name PointsUI
 
 @export var points_label : Label
@@ -23,4 +23,9 @@ func _bind_goal_tracker() -> void:
 
 func _on_points_changed(new_points : int) -> void:
 	if points_label != null:
-		points_label.text = "Points: %d" % new_points
+		points_label.text = "%d" % new_points
+		# Does a small bounce animation
+		var tween := create_tween().parallel()
+		tween.tween_property(self, "offset_transform_scale", Vector2(1.1, 1.1), 0.05).set_trans(Tween.TRANS_QUART)
+		tween.chain().tween_property(self, "offset_transform_scale", Vector2(1.0, 1.0), 0.05).set_trans(Tween.TRANS_QUART)
+		

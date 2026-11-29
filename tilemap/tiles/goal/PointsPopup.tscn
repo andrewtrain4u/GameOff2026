@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://1o712ilbffn2"]
+
+[ext_resource type="Script" uid="uid://cfeq3xjf3tmdf" path="res://tilemap/tiles/goal/points_popup.gd" id="1_popup"]
+[ext_resource type="Texture2D" uid="uid://b6jc8oku1l8g" path="res://tilemap/tiles/goal/brownie.svg" id="3_brownie"]
+
+[sub_resource type="Curve" id="Curve_4lmeg"]
+_limits = [0.0, 2.1235957, 0.0, 1.0]
+_data = [Vector2(0.010000005, 0.20224726), 0.0, 11.460674, 0, 0, Vector2(0.26999998, 1.7656863), 0.0, 0.0, 0, 0, Vector2(0.565, 0.7635399), 0.0, 0.0, 0, 0, Vector2(1, 0), -6.4606624, 0.0, 0, 0]
+point_count = 4
+
+[node name="PointsPopup" type="Node2D" unique_id=339303490 node_paths=PackedStringArray("sprite")]
+z_index = 5
+script = ExtResource("1_popup")
+sprite = NodePath("Sprite2D")
+float_distance = 40.0
+max_scale = Vector2(0.3, 0.3)
+tween_curve = SubResource("Curve_4lmeg")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1558262760]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_brownie")
