@@ -9,10 +9,11 @@ const INPUT_PORTS : Dictionary[Vector2i, Vector2i] = {
 	Vector2i.RIGHT: Vector2i.ZERO,
 }
 const COST := 1
-
+const TOOLTIP := "Destroys all items put into it."
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
 	super(pos, type, manager, new_tilemap, dir, flipped)
 	cost = COST
+	tooltip = TOOLTIP
 
 func update(_delta : float) -> void:
 	# Deletes arrived items from neighboring conveyors pointing directly into the trash

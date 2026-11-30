@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://b1pwuox8fgnlw" path="res://game_ui/inventory/button.svg" id="1_u11vo"]
 [ext_resource type="Texture2D" uid="uid://c2nhaf72vg2b5" path="res://game_ui/inventory/button_hover.svg" id="2_a8u2p"]
 [ext_resource type="Texture2D" uid="uid://qoyvfh7snqdu" path="res://game_ui/inventory/tab_bar_back.svg" id="4_uvr7s"]
+[ext_resource type="Texture2D" uid="uid://vab5c4pb6udq" path="res://game_ui/dialogue/tooltip.svg" id="4_vd5ok"]
 [ext_resource type="Texture2D" uid="uid://ty4uwdyjkydd" path="res://game_ui/inventory/tab.svg" id="5_vd5ok"]
 [ext_resource type="Texture2D" uid="uid://mlnd1r7tx80r" path="res://game_ui/inventory/tab_hover.svg" id="6_j13pd"]
 
@@ -41,6 +42,21 @@ texture_margin_left = 24.0
 texture_margin_top = 24.0
 texture_margin_right = 24.0
 texture_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j13pd"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qux3s"]
+texture = ExtResource("4_vd5ok")
+texture_margin_left = 12.0
+texture_margin_top = 4.0
+texture_margin_right = 12.0
+texture_margin_bottom = 4.0
+expand_margin_left = 8.0
+expand_margin_top = 4.0
+expand_margin_right = 8.0
+expand_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ucjgq"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_56f60"]
 texture = ExtResource("4_uvr7s")
@@ -106,6 +122,11 @@ Button/styles/focus = SubResource("StyleBoxTexture_jskom")
 Button/styles/hover = SubResource("StyleBoxTexture_2edk3")
 Button/styles/normal = SubResource("StyleBoxTexture_uvr7s")
 Button/styles/pressed = SubResource("StyleBoxTexture_vd5ok")
+Label/colors/font_color = Color(0.28, 0.28, 0.28, 1)
+Label/fonts/font = ExtResource("1_a8u2p")
+Label/styles/focus = SubResource("StyleBoxEmpty_j13pd")
+Label/styles/normal = SubResource("StyleBoxTexture_qux3s")
+PopupPanel/styles/panel = SubResource("StyleBoxEmpty_ucjgq")
 TabContainer/colors/font_hovered_color = Color(0, 0, 0, 1)
 TabContainer/colors/font_selected_color = Color(0, 0, 0, 1)
 TabContainer/colors/font_unselected_color = Color(0, 0, 0, 1)

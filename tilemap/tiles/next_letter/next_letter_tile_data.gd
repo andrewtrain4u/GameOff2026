@@ -15,10 +15,12 @@ var input_item : Item
 const PROCESS_INTERVAL : float = 0.5
 var cooldown : float = PROCESS_INTERVAL
 
-const COST := 10
+const COST := 15
+const TOOLTIP := "Turns the first letter of the input text into the next letter in the alphabet."
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
 	super(pos, type, manager, new_tilemap, dir, flipped)
 	cost = COST
+	tooltip = TOOLTIP
 
 func update(delta : float) -> void:
 	if cooldown > 0.0:

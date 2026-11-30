@@ -8,6 +8,8 @@
 [ext_resource type="FontFile" uid="uid://cxg4hocu12yb7" path="res://game_ui/fonts/mister-licky-chops/misterlickychops.ttf" id="6_3al38"]
 [ext_resource type="Texture2D" uid="uid://b6jc8oku1l8g" path="res://tilemap/tiles/goal/brownie.svg" id="7_ucjgq"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_uvr7s"]
+
 [sub_resource type="LabelSettings" id="LabelSettings_k7rtb"]
 font = ExtResource("6_3al38")
 font_size = 20
@@ -23,6 +25,7 @@ offset_right = 120.0
 offset_bottom = 100.0
 size_flags_horizontal = 4
 size_flags_vertical = 4
+tooltip_text = "Hello World"
 theme = ExtResource("1_y8c6r")
 text = "Combiner"
 icon = ExtResource("1_6kg2u")
@@ -47,6 +50,7 @@ offset_right = -21.0
 offset_bottom = -2.0
 grow_horizontal = 0
 grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_uvr7s")
 text = "1"
 label_settings = SubResource("LabelSettings_k7rtb")
 horizontal_alignment = 2

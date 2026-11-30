@@ -10,6 +10,7 @@ var direction : Vector2i = Vector2i.UP
 var is_flipped : bool = false
 var is_conveyor : bool = false
 var cost : int = 1
+var tooltip : String = ""
 
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
 	cell_pos = pos

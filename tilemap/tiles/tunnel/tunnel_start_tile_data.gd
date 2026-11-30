@@ -4,10 +4,11 @@ class_name TunnelStartTileData
 const TILE : TileManager.Tile = TileManager.Tile.TUNNEL_START
 const MAX_DISTANCE : int = 5
 const COST := 5
-
+const TOOLTIP := "Starts a tunnel that lets items cross ohter belts. Must be in a straight line with the end tunnel."
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
 	super(pos, type, manager, new_tilemap, dir, flipped)
 	cost = COST
+	tooltip = TOOLTIP
 	is_conveyor = true
 
 func get_output_direction(_item : Item) -> Vector2i:
@@ -24,7 +25,7 @@ func update(_delta : float) -> void:
 	for i : int in range(1, max_distance + 1):
 		var check_cell : Vector2i = cell_pos + direction * i
 		var target_tile : TrackedTileData = item_manager.tracked_tiles.get(check_cell)
-		if target_tile and target_tile.tile_type == TileManager.Tile.TUNNEL_END and target_tile.direction == direction:
+		if target_tile and target_tile.tile_type == TileManager.Tile.TUNNEL_END:
 			if item_manager.teleport_item(item, check_cell):
 				play_trigger_sfx()
 			return

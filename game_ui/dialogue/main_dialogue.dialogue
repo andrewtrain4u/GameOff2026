@@ -9,7 +9,7 @@ Mrs. Wordson:
 
 ~ source_tile_placed
 Mrs. Wordson: 
-	Good job! Now to get your source producing items put a [b]conveyor[/b] in front of it to get it moving
+	Good job! Now to get those items moving put a [b]conveyor[/b] in front of it.
 => END
 
 ~ conveyor_tile_placed
@@ -33,7 +33,7 @@ Mrs. Wordson:
 
 ~ second_goal_completed
 Mrs. Wordson: 
-	Watch out though. This next word is a bit more difficult. You will need two letters. To combine two letters into one word use the [b]combiner[/b]. For your next word, ar, you will need to use a combiner with an "a" input and an "r" input. 
+	There you go. Watch out though. This next word is a bit more difficult. You will need two letters. To combine two letters into one word use the [b]combiner[/b]. For your next word, ar, you will need to use a combiner with an "a" input and an "r" input. 
 Mrs. Wordson: 
 	One quick hint before you go, you can use F to switch which letter comes first so something like ra becomes ar.
 => END
@@ -90,6 +90,7 @@ Mrs. Wordson:
 ~ out_of_points
 Mrs. Wordson: 
 	Oh no! Are you out of [wave amp=50 freq=7.5][color=brown][b]Brownie Points[/b][/color][/wave]? Let me help you out there. Heres a few more you can use to get started again.
+do add_points(50)
 => END
 
 ~ end_of_game

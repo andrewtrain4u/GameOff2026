@@ -1,6 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://5myct5m36o2s"]
 
 [ext_resource type="FontFile" uid="uid://cxg4hocu12yb7" path="res://game_ui/fonts/mister-licky-chops/misterlickychops.ttf" id="1_display_font"]
+[ext_resource type="Texture2D" uid="uid://cwopn0e0460ef" path="res://game_ui/dialogue/dialogue_balloon.svg" id="2_5sbdm"]
 [ext_resource type="FontFile" uid="uid://dhcj2b1kth187" path="res://game_ui/fonts/interstate-2/InterstateRegular.otf" id="2_body_regular"]
 [ext_resource type="FontFile" uid="uid://bl2qstdchnfd3" path="res://game_ui/fonts/InterstateBold.otf" id="3_body_bold"]
 [ext_resource type="FontFile" uid="uid://bpf1boewsyd3v" path="res://game_ui/fonts/interstate-2/InterstateRegularItalic.otf" id="4_body_italic"]
@@ -86,24 +87,16 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_balloon_panel"]
-content_margin_left = 26.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
-bg_color = Color(0.12, 0.18, 0.11, 0.96)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.55, 0.65, 0.52, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 8
-shadow_offset = Vector2(0, 4)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wnkbs"]
+texture = ExtResource("2_5sbdm")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+expand_margin_left = 24.0
+expand_margin_top = 24.0
+expand_margin_right = 24.0
+expand_margin_bottom = 24.0
 
 [resource]
 default_font = ExtResource("2_body_regular")
@@ -122,18 +115,18 @@ Button/styles/hover = SubResource("StyleBoxFlat_btn_hover")
 Button/styles/normal = SubResource("StyleBoxFlat_btn_normal")
 Button/styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 CharacterNameLabel/base_type = &"RichTextLabel"
-CharacterNameLabel/colors/default_color = Color(0.68, 0.86, 0.63, 1)
+CharacterNameLabel/colors/default_color = Color(0, 0, 0, 1)
 CharacterNameLabel/font_sizes/bold_font_size = 26
 CharacterNameLabel/font_sizes/bold_italics_font_size = 26
 CharacterNameLabel/font_sizes/italics_font_size = 26
 CharacterNameLabel/font_sizes/normal_font_size = 26
 CharacterNameLabel/fonts/bold_font = ExtResource("1_display_font")
 CharacterNameLabel/fonts/normal_font = ExtResource("1_display_font")
-Label/colors/font_color = Color(0.870588, 0.854902, 0.827451, 1)
+Label/colors/font_color = Color(0, 0, 0, 1)
 Label/font_sizes/font_size = 22
 Label/fonts/font = ExtResource("1_display_font")
-PanelContainer/styles/panel = SubResource("StyleBoxFlat_balloon_panel")
-RichTextLabel/colors/default_color = Color(0.870588, 0.854902, 0.827451, 1)
+PanelContainer/styles/panel = SubResource("StyleBoxTexture_wnkbs")
+RichTextLabel/colors/default_color = Color(0, 0, 0, 1)
 RichTextLabel/constants/line_separation = 4
 RichTextLabel/font_sizes/bold_font_size = 20
 RichTextLabel/font_sizes/bold_italics_font_size = 20

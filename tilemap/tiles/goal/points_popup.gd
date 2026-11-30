@@ -3,7 +3,7 @@ class_name PointsPopup
 
 const POP_DURATION : float = 0.35
 const FLOAT_DURATION : float = 0.85
-const FADE_DELAY : float = 0.45
+const FADE_DELAY : float = 0.3
 const FADE_DURATION : float = 0.4
 
 @export var sprite : Sprite2D
@@ -29,8 +29,8 @@ func play(points_amount : int, on_finished : Callable = Callable()) -> void:
 		#.set_ease(Tween.EASE_OUT)
 	_tween.tween_property(target_node, ^"modulate:a", 0.0, FADE_DURATION) \
 		.set_delay(FADE_DELAY) \
-		.set_trans(Tween.TRANS_EXPO) \
-		.set_ease(Tween.EASE_IN)
+		.set_trans(Tween.TRANS_EXPO)
+		#.set_ease(Tween.EASE_IN)
 
 	if on_finished.is_valid():
 		_tween.chain().tween_callback(on_finished)

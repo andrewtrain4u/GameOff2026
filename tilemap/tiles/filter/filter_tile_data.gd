@@ -7,7 +7,8 @@ const EXPANDED_MIN_SIZE := Vector2(64.0, 48.0)
 const COMPACT_FONT_SIZE : int = 12
 const EXPANDED_FONT_SIZE : int = 18
 const FILTER_THEME : Theme = preload("res://tilemap/tiles/filter/filter_theme.tres")
-const COST := 50
+const COST := 30
+const TOOLTIP := "Outputs items not matching the fliter text to the side, while letting matching items through."
 
 var filter_text : String = ""
 var line_edit : LineEdit
@@ -18,6 +19,7 @@ func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_t
 	super(pos, type, manager, new_tilemap, dir, flipped)
 	is_conveyor = true
 	cost = COST
+	tooltip = TOOLTIP
 	_setup_gui()
 
 func _setup_gui() -> void:

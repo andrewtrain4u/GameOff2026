@@ -12,6 +12,7 @@ var is_flipped : bool = false
 var _metadata_loaded : bool = false
 var _tile_costs : Dictionary[Tile, int] = {}
 var _tile_input_ports : Dictionary[Tile, Dictionary] = {}
+var _tile_tooltips : Dictionary[Tile, String] = {}
 
 enum Direction {
 	UP,
@@ -141,6 +142,13 @@ func get_tile_cost(tile : Tile) -> int:
 		_load_tile_metadata()
 	return _tile_costs.get(tile, 1)
 
+func get_tile_tooltip(tile : Tile) -> String:
+	if tile == Tile.AIR:
+		return ""
+	if not _metadata_loaded:
+		_load_tile_metadata()
+	return _tile_tooltips.get(tile, "")
+
 func get_tile_input_ports(tile : Tile) -> Dictionary:
 	if tile == Tile.AIR:
 		return {}
@@ -165,6 +173,7 @@ func get_global_tile_input_ports(tile : Tile, origin : Vector2i, dir : Direction
 func _load_tile_metadata() -> void:
 	_tile_costs.clear()
 	_tile_input_ports.clear()
+	_tile_tooltips.clear()
 	_scan_tile_metadata_recursive(TILES_DIR)
 	_metadata_loaded = true
 
@@ -192,6 +201,8 @@ func _try_register_tile_metadata(path : String) -> void:
 			var input_ports_val : Variant = constants.get("INPUT_PORTS", {})
 			if input_ports_val is Dictionary and not (input_ports_val as Dictionary).is_empty():
 				_tile_input_ports[tile_enum] = input_ports_val as Dictionary
+			var tile_tooltip : String = String(constants.get("TOOLTIP", ""))
+			_tile_tooltips[tile_enum] = tile_tooltip
 
 func _script_extends_tracked_tile_data(script : GDScript) -> bool:
 	var base : Script = script.get_base_script()

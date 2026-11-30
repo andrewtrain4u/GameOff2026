@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://d1jipy6by7s0e"]
 
 [ext_resource type="Script" uid="uid://da0flgv0a5jkk" path="res://game_ui/dialogue/dialogue_balloon.gd" id="1_script"]
-[ext_resource type="Theme" path="res://game_ui/dialogue/dialogue_theme.tres" id="2_theme"]
+[ext_resource type="Theme" uid="uid://5myct5m36o2s" path="res://game_ui/dialogue/dialogue_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/nodes/dialogue_label/dialogue_label.tscn" id="3_dialogue_label"]
 [ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/nodes/responses_menu/dialogue_responses_menu.gd" id="4_responses_menu"]
 

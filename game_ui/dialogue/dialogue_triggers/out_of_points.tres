@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_m33jt")
 event_type = 7
+one_shot = false
 start_cue = "~ out_of_points"
 custom_event_name = "out_of_points"
 metadata/_custom_type_script = "uid://bwochiv7v1h4s"

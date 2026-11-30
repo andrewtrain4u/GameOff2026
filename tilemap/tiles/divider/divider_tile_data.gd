@@ -14,10 +14,12 @@ var input : Item
 const DIVIDE_INTERVAL := 1.0
 var cooldown : float = DIVIDE_INTERVAL
 
-const COST := 20
+const COST := 50
+const TOOLTIP := "Splits one input word into two outputs. The first output has the larger half if it has an odd length."
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
 	super(pos, type, manager, new_tilemap, dir, flipped)
 	cost = COST
+	tooltip = TOOLTIP
 
 func update(delta : float) -> void:
 	if cooldown > 0.0:

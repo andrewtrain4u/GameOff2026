@@ -2,12 +2,14 @@ extends TrackedTileData
 class_name SplitterTileData
 
 const TILE : TileManager.Tile = TileManager.Tile.SPLITTER
-const COST := 3
+const COST := 5
+const TOOLTIP := "Splits the input items evenly between both outputs."
 var go_right : bool = false
 
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
 	super(pos, type, manager, new_tilemap, dir, flipped)
 	cost = COST
+	tooltip = TOOLTIP
 	is_conveyor = true
 
 func get_output_direction(_item : Item) -> Vector2i:

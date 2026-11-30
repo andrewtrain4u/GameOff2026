@@ -13,7 +13,8 @@ config_version=5
 config/name="GameOff2026"
 run/main_scene="res://game_ui/main_menu/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+boot_splash/image="uid://35tbvrublyw3"
+config/icon="uid://buf1sd4ri1rq1"
 
 [autoload]
 

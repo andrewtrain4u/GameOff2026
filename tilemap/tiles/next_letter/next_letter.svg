@@ -23,9 +23,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
-     inkscape:zoom="4.1776836"
-     inkscape:cx="78.632092"
-     inkscape:cy="40.572723"
+     inkscape:zoom="1.4770342"
+     inkscape:cx="111.37183"
+     inkscape:cy="174.33584"
      inkscape:window-width="1920"
      inkscape:window-height="1009"
      inkscape:window-x="-8"
@@ -44,8 +44,8 @@
        id="rect1"
        width="67.385826"
        height="58.265938"
-       x="-31.165285"
-       y="-36.624088" />
+       x="3.9444864"
+       y="33.595455" />
     <rect
        style="fill:#ffffff;fill-opacity:0;stroke:#dedad3;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
        id="rect11"
@@ -129,9 +129,5 @@
        style="fill:#1d2b1c;fill-opacity:0;stroke:#dedad3;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
        d="m 41.356152,46.015121 c 0.04222,-0.08444 0.211108,-0.211109 0.126665,-0.25333 -0.08444,-0.04222 -0.193424,0.320088 -0.126665,0.25333 0.171163,-0.171163 0.272164,-0.398829 0.443328,-0.569993 0.204854,-0.204854 0.290616,-0.331577 0.569993,-0.443328 0.09994,-0.03998 0.215872,-0.02554 0.316662,-0.06333 0.318767,-0.119538 0.615475,-0.372855 0.949989,-0.506661 0.08542,-0.03417 0.53936,-0.316662 0.569992,-0.316662 0.170415,0 0.802516,0.475222 1.013321,0.633325 0.09554,0.07165 0.150928,0.191889 0.25333,0.25333 0.508633,0.30518 1.069486,0.56641 1.583314,0.823324 0.114454,0.05723 0.06081,0.25333 0.189998,0.25333"
        id="path13" />
-    <path
-       style="fill:#1d2b1c;fill-opacity:0;stroke:#dedad3;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
-       d="M 31.85627,38.985208 19.126429,32.588621"
-       id="path19" />
   </g>
 </svg>

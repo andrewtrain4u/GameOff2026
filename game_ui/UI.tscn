@@ -49,10 +49,10 @@ metadata/_tab_index = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1257214843]
 modulate = Color(1, 1, 1, 0.5882353)
-offset_left = 11.0
-offset_top = 349.0
-offset_right = 297.0
-offset_bottom = 743.0
+offset_left = 13.0
+offset_top = 325.0
+offset_right = 299.0
+offset_bottom = 764.0
 scale = Vector2(0.5, 0.5)
 
 [node name="Delete" type="TextureRect" parent="VBoxContainer" unique_id=1729423845]

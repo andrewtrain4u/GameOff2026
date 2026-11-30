@@ -15,7 +15,7 @@ var input_item : Item
 const PROCESS_INTERVAL : float = 0.5
 var cooldown : float = PROCESS_INTERVAL
 
-const COST := 8
+const COST := 20
 func _init(pos : Vector2i, type : TileManager.Tile, manager : ItemManager, new_tilemap : TileMapLayer, dir : Vector2i = Vector2i.UP, flipped : bool = false) -> void:
 	super(pos, type, manager, new_tilemap, dir, flipped)
 	cost = COST
